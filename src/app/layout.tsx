@@ -10,6 +10,7 @@ import {
 import { GoogleTagManager } from "@/components/common/GoogleTagManager";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { PUBLIC_ASSETS } from "@/lib/constants/assets";
+import { GOOGLE_SITE_VERIFICATION } from "@/lib/constants/site";
 import { htmlLangFromLocale } from "@/lib/i18n";
 import { getServerAppLocale } from "@/lib/i18n/server-locale";
 import "./globals.css";
@@ -56,6 +57,9 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: PUBLIC_ASSETS.siteIcon, type: "image/svg+xml" }],
     apple: [{ url: "/apple-icon.svg", type: "image/svg+xml" }],
+  },
+  verification: {
+    google: GOOGLE_SITE_VERIFICATION,
   },
 };
 
