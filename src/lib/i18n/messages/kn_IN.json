@@ -1464,5 +1464,8 @@
   "A quick look at your year ahead:": "ನಿಮ್ಮ ಮುಂದಿನ ವರ್ಷದ ಬಗ್ಗೆ ಒಂದು ಸಣ್ಣ ನೋಟ:",
   "Maybe later": "ಬಹುಶಃ ನಂತರ",
   "Expand sidebar": "ಸೈಡ್‌ಬಾರ್ ವಿಸ್ತರಿಸಿ",
-  "Collapse sidebar": "ಸೈಡ್‌ಬಾರ್ ಅನ್ನು ಕುಗ್ಗಿಸಿ"
+  "Collapse sidebar": "ಸೈಡ್‌ಬಾರ್ ಅನ್ನು ಕುಗ್ಗಿಸಿ",
+  "Submit failed. Please try again.": "ಸಲ್ಲಿಕೆ ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "Voice upload failed. Please try again.": "ಧ್ವನಿ ಅಪ್‌ಲೋಡ್ ವಿಫಲವಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "This voice file is too large. Please record a shorter answer (under 25 MB).": "ಈ ಧ್ವನಿ ಫೈಲ್ ತುಂಬಾ ದೊಡ್ಡದಾಗಿದೆ. ದಯವಿಟ್ಟು ಚಿಕ್ಕ ಉತ್ತರವನ್ನು ರೆಕಾರ್ಡ್ ಮಾಡಿ (25 MB ಗಿಂತ ಕಡಿಮೆ)."
 }

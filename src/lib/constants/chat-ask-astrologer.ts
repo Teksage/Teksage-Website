@@ -103,6 +103,9 @@ export const ASK_ASTROLOGER_SCREEN = {
   astrologerSubmitAnswer: "Submit Answer",
   astrologerSubmitting: "Submitting…",
   astrologerSubmitFailed: "Submit failed. Please try again.",
+  astrologerVoiceUploadFailed: "Voice upload failed. Please try again.",
+  astrologerVoiceTooLarge:
+    "This voice file is too large. Please record a shorter answer (under 25 MB).",
   astrologerAnswerRequired: "Please record or attach a voice answer before submitting.",
   astrologerSubmitConfirmMessage:
     "Are you sure you want to submit this answer? You won't be able to edit it after submission.",

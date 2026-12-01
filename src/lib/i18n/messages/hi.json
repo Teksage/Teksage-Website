@@ -1464,5 +1464,8 @@
   "A quick look at your year ahead:": "आपके आने वाले वर्ष पर एक संक्षिप्त नज़र:",
   "Maybe later": "शायद बाद में",
   "Expand sidebar": "साइडबार का विस्तार करें",
-  "Collapse sidebar": "साइडबार को छोटा करें"
+  "Collapse sidebar": "साइडबार को छोटा करें",
+  "Submit failed. Please try again.": "सबमिट विफल रहा। कृपया पुनः प्रयास करें।",
+  "Voice upload failed. Please try again.": "आवाज अपलोड करने में विफलता। कृपया पुनः प्रयास करें।",
+  "This voice file is too large. Please record a shorter answer (under 25 MB).": "यह वॉइस फ़ाइल बहुत बड़ी है। कृपया एक छोटा उत्तर रिकॉर्ड करें (25 MB से कम)।"
 }
