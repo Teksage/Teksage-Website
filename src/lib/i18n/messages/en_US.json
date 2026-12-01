@@ -1464,5 +1464,8 @@
   "A quick look at your year ahead:": "A quick look at your year ahead:",
   "Maybe later": "Maybe later",
   "Expand sidebar": "Expand sidebar",
-  "Collapse sidebar": "Collapse sidebar"
+  "Collapse sidebar": "Collapse sidebar",
+  "Submit failed. Please try again.": "Submit failed. Please try again.",
+  "Voice upload failed. Please try again.": "Voice upload failed. Please try again.",
+  "This voice file is too large. Please record a shorter answer (under 25 MB).": "This voice file is too large. Please record a shorter answer (under 25 MB)."
 }

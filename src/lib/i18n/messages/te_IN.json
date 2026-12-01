@@ -1464,5 +1464,8 @@
   "A quick look at your year ahead:": "రాబోయే సంవత్సరంపై ఒక శీఘ్ర పరిశీలన:",
   "Maybe later": "బహుశా తర్వాత",
   "Expand sidebar": "సైడ్‌బార్‌ను విస్తరించండి",
-  "Collapse sidebar": "సైడ్‌బార్‌ను కుదించండి"
+  "Collapse sidebar": "సైడ్‌బార్‌ను కుదించండి",
+  "Submit failed. Please try again.": "సమర్పించడం విఫలమైంది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "Voice upload failed. Please try again.": "వాయిస్ అప్‌లోడ్ విఫలమైంది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "This voice file is too large. Please record a shorter answer (under 25 MB).": "ఈ వాయిస్ ఫైల్ చాలా పెద్దదిగా ఉంది. దయచేసి చిన్న సమాధానాన్ని (25 MB లోపు) రికార్డ్ చేయండి."
 }

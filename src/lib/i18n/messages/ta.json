@@ -1464,5 +1464,8 @@
   "A quick look at your year ahead:": "வரவிருக்கும் ஆண்டிற்கான ஒரு விரைவான பார்வை:",
   "Maybe later": "ஒருவேளை பிறகு",
   "Expand sidebar": "பக்கப் பட்டியை விரிவாக்கு",
-  "Collapse sidebar": "பக்கப் பட்டியைச் சுருக்கு"
+  "Collapse sidebar": "பக்கப் பட்டியைச் சுருக்கு",
+  "Submit failed. Please try again.": "சமர்ப்பிப்பு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.",
+  "Voice upload failed. Please try again.": "குரல் பதிவேற்றம் தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.",
+  "This voice file is too large. Please record a shorter answer (under 25 MB).": "இந்தக் குரல் கோப்பு மிகவும் பெரியதாக உள்ளது. தயவுசெய்து ஒரு சிறிய பதிலை (25 MB-க்குள்) பதிவு செய்யவும்."
 }

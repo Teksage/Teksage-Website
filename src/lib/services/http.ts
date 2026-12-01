@@ -53,6 +53,16 @@ http.interceptors.request.use((config) => {
     }
     config.headers.response_language = getStoredAppLanguageName();
   }
+  // FormData must use browser multipart boundary — never force application/json.
+  if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+    if (typeof config.headers.set === "function") {
+      config.headers.set("Content-Type", undefined as unknown as string);
+      config.headers.delete("Content-Type");
+    } else {
+      delete (config.headers as Record<string, unknown>)["Content-Type"];
+      delete (config.headers as Record<string, unknown>)["content-type"];
+    }
+  }
   if (config.url) {
     config.url = withRegisterTokenTrailingSlash(config.url, config.baseURL);
   }

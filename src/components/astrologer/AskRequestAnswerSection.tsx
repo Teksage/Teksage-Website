@@ -7,6 +7,7 @@ import { VoiceAnswerPlayer } from "@/components/common/VoiceAnswerPlayer";
 import { SettingsModalDialog } from "@/components/settings/SettingsModalDialog";
 import { submitAskAnswer } from "@/lib/services/astrologer-ask-requests";
 import { APP_SNACKBAR_MESSAGES } from "@/lib/constants/app-snackbar";
+import { ASK_VOICE_UPLOAD } from "@/lib/constants/ask-voice-upload";
 import { showSuccessAppSnackBar } from "@/lib/app-snackbar";
 import {
   ASK_ASTROLOGER_SCREEN,
@@ -52,8 +53,15 @@ export function AskRequestAnswerSection({
       await submitAskAnswer(req.id, answerText || null, voiceFile, voiceDurationSec);
       showSuccessAppSnackBar(APP_SNACKBAR_MESSAGES.answerSubmitted);
       onAnswerSubmitted();
-    } catch {
-      setError(AA.astrologerSubmitFailed);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "";
+      if (message === ASK_VOICE_UPLOAD.tooLargeError) {
+        setError(AA.astrologerVoiceTooLarge);
+      } else if (message === ASK_VOICE_UPLOAD.uploadFailedError) {
+        setError(AA.astrologerVoiceUploadFailed);
+      } else {
+        setError(AA.astrologerSubmitFailed);
+      }
     } finally {
       setSubmitting(false);
     }
