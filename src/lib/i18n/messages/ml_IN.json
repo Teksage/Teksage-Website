@@ -1464,5 +1464,8 @@
   "A quick look at your year ahead:": "നിങ്ങളുടെ വരാനിരിക്കുന്ന വർഷത്തിലേക്ക് ഒരു ചെറിയ നോട്ടം:",
   "Maybe later": "പിന്നീട് ആകാം",
   "Expand sidebar": "സൈഡ്‌ബാർ വികസിപ്പിക്കുക",
-  "Collapse sidebar": "സൈഡ്‌ബാർ ചുരുക്കുക"
+  "Collapse sidebar": "സൈഡ്‌ബാർ ചുരുക്കുക",
+  "Submit failed. Please try again.": "സമർപ്പിക്കൽ പരാജയപ്പെട്ടു. വീണ്ടും ശ്രമിക്കുക.",
+  "Voice upload failed. Please try again.": "വോയ്‌സ് അപ്‌ലോഡ് പരാജയപ്പെട്ടു. വീണ്ടും ശ്രമിക്കുക.",
+  "This voice file is too large. Please record a shorter answer (under 25 MB).": "ഈ വോയ്‌സ് ഫയൽ വളരെ വലുതാണ്. ദയവായി ഒരു ചെറിയ ഉത്തരം (25 MB-യിൽ താഴെ) രേഖപ്പെടുത്തുക."
 }

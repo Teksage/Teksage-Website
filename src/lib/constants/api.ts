@@ -198,6 +198,8 @@ export const API_ENDPOINTS = {
 
   // --- Astrologer portal: Ask requests ---
   astrologerAskRequests: "/api/astrologer/ask-requests",
+  /** `POST` — mint S3 PUT URL for ask voice answer */
+  astrologerAskAnswerVoiceUploadUrl: "/api/astrologer/ask-requests",
 } as const;
 
 export type ApiEndpointKey = keyof typeof API_ENDPOINTS;
