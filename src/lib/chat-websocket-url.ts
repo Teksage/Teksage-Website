@@ -1,4 +1,6 @@
+import { getActiveCustomerId } from "@/lib/active-profile";
 import { API_ENDPOINTS } from "@/lib/constants/api";
+import { CHAT_WS_CUSTOMER_ID_PARAM } from "@/lib/constants/chat-screen";
 import {
   getPublicWebSocketBaseUrl,
   isChatWebSocketEnvMisconfigured,
@@ -46,5 +48,9 @@ export function buildChatWebSocketUrl(accessToken: string): string {
   );
   const url = new URL(API_ENDPOINTS.chatWebSocket, `${wsOrigin}/`);
   url.searchParams.set("token", accessToken);
+  const activeCustomerId = getActiveCustomerId();
+  if (activeCustomerId > 0) {
+    url.searchParams.set(CHAT_WS_CUSTOMER_ID_PARAM, String(activeCustomerId));
+  }
   return url.toString();
 }

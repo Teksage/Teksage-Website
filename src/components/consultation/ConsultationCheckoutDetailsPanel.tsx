@@ -32,6 +32,7 @@ export function ConsultationCheckoutDetailsPanel({
   focusTopics,
   question,
   birthLabels,
+  inviteEmailSlot,
   onToggleFocus,
   onQuestionChange,
   onChangeAstrologer,
@@ -140,6 +141,7 @@ export function ConsultationCheckoutDetailsPanel({
             </div>
           ))}
         </div>
+        {inviteEmailSlot}
       </div>
 
       <div className={cn(L.card, L.cardBody)}>

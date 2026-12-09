@@ -138,5 +138,8 @@ export const CHAT_WS_CONNECT_TIMEOUT_MS = 15_000;
 
 export const CHAT_WS_END_MARKER = "[END]";
 
+/** Query param the backend reads to scope chat to the active family profile. */
+export const CHAT_WS_CUSTOMER_ID_PARAM = "customer_id";
+
 /** Backend `chat.py` closes with these when customer horoscope is missing (no reconnect). */
 export const CHAT_WS_FATAL_PROFILE_CLOSE_CODES = [4000, 4001] as const;

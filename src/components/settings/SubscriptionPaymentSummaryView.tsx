@@ -84,6 +84,7 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
   const [autoPayEnabled, setAutoPayEnabled] = useState(
     SUBSCRIPTION_AUTO_PAY_DEFAULT_ENABLED
   );
+  const [relatedProfileId, setRelatedProfileId] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -92,11 +93,13 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
       let targetPlanId: number;
       let targetCurrency: "INR" | "USD" = defaultCurrency;
       let targetAutoPay = SUBSCRIPTION_AUTO_PAY_DEFAULT_ENABLED;
+      let targetRelated: number | null = null;
 
       if (session) {
         targetPlanId = session.planId;
         targetCurrency = session.currency;
         targetAutoPay = session.autoPay ?? SUBSCRIPTION_AUTO_PAY_DEFAULT_ENABLED;
+        targetRelated = session.relatedProfileId ?? null;
       } else {
         try {
           const catalog = await fetchPremiumPlans();
@@ -118,6 +121,7 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
 
       setCurrency(targetCurrency);
       setAutoPayEnabled(targetAutoPay);
+      setRelatedProfileId(targetRelated);
 
       try {
         const [fetched, profile] = await Promise.all([
@@ -265,6 +269,7 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
       await paySubscriptionAutoRenew({
         plan,
         currency,
+        relatedProfileId,
         prefill,
         onBusyChange: setBusy,
         onError: onPayError,
@@ -276,6 +281,7 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
       plan,
       totals,
       currency,
+      relatedProfileId,
       prefill,
       onBusyChange: setBusy,
       onError: onPayError,

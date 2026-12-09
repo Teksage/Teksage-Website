@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useI18nConstants } from "@/hooks/useT";
+import { useAppLoader } from "@/contexts/AppLoaderContext";
 import { AppHeader } from "@/components/common/AppHeader";
 import { MainTabViewportBackdrop } from "@/components/common/MainTabViewportBackdrop";
 import { EmptyState } from "@/components/common/EmptyState";
-import { LoadingOverlay } from "@/components/common/LoadingOverlay";
+import { PageLoadingCenter } from "@/components/common/Loader";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -22,10 +23,12 @@ import { usePanchang } from "@/hooks/usePanchang";
 /** Mirrors Flutter `PanchangPage` + `PanchangSubscriptionCheckPage` (premium gate). */
 export function PanchangPage() {
   const P = useI18nConstants(PANCHANG_SCREEN);
+  const { isVisible: appLoaderVisible } = useAppLoader();
   const {
     user,
     isAuthenticated,
     isPremium,
+    isBootstrapping,
     data,
     isLoading,
     error,
@@ -36,9 +39,21 @@ export function PanchangPage() {
   } = usePanchang();
   const [pdfBusy, setPdfBusy] = useState(false);
 
+  const awaitingData =
+    isAuthenticated && isPremium && !error && (isLoading || !data);
+  // Global switch loader already covers the viewport — skip the in-page one.
+  const showLoader =
+    !appLoaderVisible && (isBootstrapping || awaitingData);
   const showPersonalizedShell =
-    isAuthenticated && isPremium && Boolean(data) && !isLoading && !error;
-  const showPremiumGate = isAuthenticated && !isPremium;
+    isAuthenticated &&
+    isPremium &&
+    Boolean(data) &&
+    !isLoading &&
+    !error &&
+    !isBootstrapping;
+  const showPremiumGate =
+    isAuthenticated && !isPremium && !isBootstrapping;
+  const showLoginGate = !isAuthenticated && !isBootstrapping;
 
   return (
     <div
@@ -76,10 +91,13 @@ export function PanchangPage() {
         <div
           className={cn(
             PAGE_SHELL.contentLayer,
-            showPremiumGate && "flex min-h-0 flex-1 flex-col p-0"
+            showPremiumGate && "flex min-h-0 flex-1 flex-col p-0",
+            showLoader && "flex min-h-0 flex-1 flex-col"
           )}
         >
-          {!isAuthenticated ? (
+          {showLoader ? (
+            <PageLoadingCenter className="flex-1" />
+          ) : showLoginGate ? (
             <EmptyState
               title={P.loginTitle}
               description={P.loginDescription}
@@ -108,9 +126,6 @@ export function PanchangPage() {
           ) : null}
         </div>
       )}
-      <LoadingOverlay
-        open={Boolean(isAuthenticated && !showPremiumGate && isLoading)}
-      />
     </div>
   );
 }

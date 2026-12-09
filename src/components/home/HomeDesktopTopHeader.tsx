@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useI18nConstants } from "@/hooks/useT";
 import { AuthGatedLink } from "@/components/common/AuthGatedLink";
 import { ProfileQuickMenu } from "@/components/common/ProfileQuickMenu";
+import { FamilyProfileChips } from "@/components/family/FamilyProfileChips";
 import { HomePanchangTimingPills } from "@/components/home/HomePanchangTimingPills";
 import { HomeReferralTopBarPill } from "@/components/home/HomeReferralTopBarPill";
 import { Yearly2027HeaderChip } from "@/components/home/Yearly2027HeaderChip";
@@ -17,8 +18,8 @@ import {
 import { CHAT_LANDING_UI } from "@/lib/constants/chat-landing-ui";
 import { HOME_EMBED_HEADER_UI as UI } from "@/lib/constants/home-embed-header-ui";
 import { HOME_DASHBOARD_SIDEBAR } from "@/lib/constants/home-dashboard-sidebar";
-import { userInitialsFromProfile } from "@/lib/chat-helpers";
 import { useAuthStore } from "@/store/auth.store";
+import { useActiveProfileDisplay } from "@/hooks/useActiveProfileDisplay";
 import { useDashboard } from "@/hooks/useDashboard";
 import type { HomeDesktopTopHeaderProps } from "@/types/ui/home-embed-header";
 import { cn } from "@/lib/utils";
@@ -31,14 +32,10 @@ export function HomeDesktopTopHeader({ className }: HomeDesktopTopHeaderProps) {
   const HD = useI18nConstants(HOME_DASHBOARD);
   const landingCopy = useI18nConstants(CHAT_LANDING_UI);
   const { unreadCount } = useDashboard();
+  const active = useActiveProfileDisplay();
 
-  const displayName =
-    user?.name?.trim() || user?.firstName?.trim() || HDS.helloGuest;
-  const initials = userInitialsFromProfile(
-    user?.firstName,
-    user?.lastName,
-    user?.name
-  );
+  const displayName = active.displayName || HDS.helloGuest;
+  const initials = active.initials;
 
   if (!isAuthenticated) return null;
 
@@ -66,6 +63,7 @@ export function HomeDesktopTopHeader({ className }: HomeDesktopTopHeaderProps) {
               />
               {landingCopy.gettingStarted}
             </Link>
+            <FamilyProfileChips />
             <AuthGatedLink
               href={ROUTES.notifications}
               returnPath={ROUTES.notifications}

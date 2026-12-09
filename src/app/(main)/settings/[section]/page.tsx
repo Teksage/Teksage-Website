@@ -3,6 +3,7 @@
 import { notFound, useParams, useRouter } from "next/navigation";
 import { MainTabViewportBackdrop } from "@/components/common/MainTabViewportBackdrop";
 import { SettingsDeleteAccountView } from "@/components/settings/SettingsDeleteAccountView";
+import { SettingsFamilyView } from "@/components/settings/SettingsFamilyView";
 import { SettingsFaqView } from "@/components/settings/SettingsFaqView";
 import { SettingsLanguageView } from "@/components/settings/SettingsLanguageView";
 import { SettingsLegalView } from "@/components/settings/SettingsLegalView";
@@ -37,6 +38,7 @@ function isSectionSlug(s: string): s is SettingsSectionSlug {
 const MINT_SECTIONS = new Set<SettingsSectionSlug>([
   "push-notifications",
   "language",
+  "family",
   "faq",
   "support",
   "terms",
@@ -66,6 +68,8 @@ export default function SettingsSectionPage() {
         return <SettingsLanguageView />;
       case "push-notifications":
         return <SettingsPushNotificationsView />;
+      case "family":
+        return <SettingsFamilyView />;
       case "subscriptions":
         return <SettingsSubscriptionsView onBack={() => router.back()} />;
       case "terms":

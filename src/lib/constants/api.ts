@@ -70,6 +70,11 @@ export const API_ENDPOINTS = {
   partnerCodeRedeem: "/api/partner-codes/redeem",
   partnerMyDiscount: "/api/partner-codes/my-discount",
 
+  // --- Family multiprofiles ---
+  familyMembers: "/api/family/members",
+  pricingQuote: "/api/pricing/quote",
+  referralMe: "/api/referral/me",
+
   // --- Notifications — `api/endpoints/notification.py` ---
   notifications: "/api/notifications",
   notificationsUpdateStatus: "/api/notifications/update-status",

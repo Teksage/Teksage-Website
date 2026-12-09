@@ -14,6 +14,7 @@ import { isPremiumProfileActivated } from "@/lib/subscription-activation-wait";
 import { isActiveAutoPaySubscription } from "@/lib/subscription-auto-pay";
 import { fetchProfileSettings } from "@/lib/services/settings-profile";
 import {
+  applyFamilyMemberPlanPrices,
   cancelAutoPaySubscription,
   fetchPremiumPlans,
 } from "@/lib/services/settings-subscription";
@@ -30,11 +31,15 @@ function planOriginalPrice(
   if (currency !== "INR") return null;
   if (plan.tenureValue !== 1) return null;
   const current = Math.round(plan.localPlanPrice);
+  // Family cheap 1m (₹49) — no primary MRP strike-through.
   if (current !== SETTINGS_SUBSCRIPTION_MONTHLY_INR.introPrice) return null;
   return SETTINGS_SUBSCRIPTION_MONTHLY_INR.originalPrice;
 }
 
-export function useSubscriptionPage(currency: "INR" | "USD") {
+export function useSubscriptionPage(
+  currency: "INR" | "USD",
+  relatedProfileId: number | null = null
+) {
   const SUB = useI18nConstants(SETTINGS_SUBSCRIPTIONS_COPY);
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [currentPlanId, setCurrentPlanId] = useState<number | null>(null);
@@ -52,10 +57,23 @@ export function useSubscriptionPage(currency: "INR" | "USD") {
   const [activatingPremium, setActivatingPremium] = useState(false);
 
   const loadSettings = useCallback(async () => {
-    const [settings, catalog] = await Promise.all([
+    const [settingsResult, catalogResult] = await Promise.allSettled([
       fetchProfileSettings(),
       fetchPremiumPlans(),
     ]);
+    if (settingsResult.status !== "fulfilled") {
+      throw settingsResult.reason instanceof Error
+        ? settingsResult.reason
+        : new Error("profile_settings_failed");
+    }
+    const settings = settingsResult.value;
+    const catalog =
+      catalogResult.status === "fulfilled" ? catalogResult.value : [];
+    if (catalogResult.status !== "fulfilled" && catalog.length === 0) {
+      throw catalogResult.reason instanceof Error
+        ? catalogResult.reason
+        : new Error("catalog_failed");
+    }
     setIsPremium(settings.isPremium);
     setCurrentPlanId(settings.subscription?.planId ?? null);
     setIsAutoPayActive(isActiveAutoPaySubscription(settings.subscription));
@@ -94,7 +112,15 @@ export function useSubscriptionPage(currency: "INR" | "USD") {
       setDaysLeft(Math.ceil(remaining));
       setProgress(Math.max(0, Math.min(1, 1 - elapsed / total)));
     }
-    const sorted = [...catalog].sort(
+    let pricedCatalog = catalog;
+    if (relatedProfileId && relatedProfileId > 0) {
+      pricedCatalog = await applyFamilyMemberPlanPrices(
+        catalog,
+        currency,
+        relatedProfileId
+      );
+    }
+    const sorted = [...pricedCatalog].sort(
       (a, b) => planPrice(a, currency) - planPrice(b, currency)
     );
     setPlans(sorted);
@@ -109,12 +135,13 @@ export function useSubscriptionPage(currency: "INR" | "USD") {
       setSelectedId(mid?.planId ?? pickFrom[0].planId);
     }
     return settings;
-  }, [currency]);
+  }, [currency, relatedProfileId]);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
+        setError(null);
         const settings = await loadSettings();
         if (isPremiumProfileActivated(settings)) {
           clearSubscriptionActivating();

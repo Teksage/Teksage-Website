@@ -58,6 +58,72 @@ export async function fetchPremiumPlans(): Promise<SubscriptionPlan[]> {
   return selectDisplayPremiumPlans(parseCatalogPlans(data));
 }
 
+type PlanQuote = {
+  base: number;
+  plan_id?: number | null;
+  currency?: string;
+};
+
+/** Server quote — family 1m becomes cheap $2/₹49 when primary Premium is active. */
+export async function fetchPlanQuote(body: {
+  planId: number;
+  currency: "INR" | "USD";
+  relatedProfileId?: number | null;
+}): Promise<PlanQuote> {
+  const { data } = await http.post<PlanQuote>(API_ENDPOINTS.pricingQuote, {
+    kind: "plan",
+    item_id: body.planId,
+    currency: body.currency,
+    related_profile_id: body.relatedProfileId ?? null,
+  });
+  return data;
+}
+
+function isOneMonthPlan(plan: SubscriptionPlan): boolean {
+  return (
+    plan.tenureValue === 1 &&
+    plan.tenureCount.toLowerCase().startsWith("month")
+  );
+}
+
+/** Patch 1-month card prices for family chips using server quote. */
+export async function applyFamilyMemberPlanPrices(
+  plans: SubscriptionPlan[],
+  currency: "INR" | "USD",
+  relatedProfileId: number
+): Promise<SubscriptionPlan[]> {
+  const monthly = plans.filter(isOneMonthPlan);
+  if (monthly.length === 0) return plans;
+  const quoted = await Promise.all(
+    monthly.map(async (plan) => {
+      try {
+        const q = await fetchPlanQuote({
+          planId: plan.planId,
+          currency,
+          relatedProfileId,
+        });
+        const base = Number(q.base);
+        if (!Number.isFinite(base) || base <= 0) return plan;
+        return currency === "INR"
+          ? {
+              ...plan,
+              localPlanPrice: base,
+              localTotalAmount: base,
+            }
+          : {
+              ...plan,
+              foreignPlanPrice: base,
+              foreignTotalAmount: base,
+            };
+      } catch {
+        return plan;
+      }
+    })
+  );
+  const byId = new Map(quoted.map((p) => [p.planId, p]));
+  return plans.map((p) => byId.get(p.planId) ?? p);
+}
+
 export async function applySubscriptionCoupon(body: {
   coupon_name: string;
   plan_id: number;
@@ -82,6 +148,7 @@ export async function initiateSubscriptionPayment(body: {
   paymentAmount: number;
   currency: string;
   couponId?: string | null;
+  relatedProfileId?: number | null;
 }): Promise<RazorpayOrderPayload> {
   const { data } = await http.post<{ data?: RazorpayOrderPayload }>(
     API_ENDPOINTS.paymentSubscribe,
@@ -90,6 +157,7 @@ export async function initiateSubscriptionPayment(body: {
       payment_amount: body.paymentAmount,
       currency: body.currency,
       coupon_id: body.couponId ?? null,
+      related_profile_id: body.relatedProfileId ?? null,
     }
   );
   if (!data?.data?.id) throw new Error("Could not start subscription payment");
@@ -112,6 +180,7 @@ export async function verifySubscriptionPayment(body: {
 export async function initiateAutoPaySubscription(body: {
   planId: number;
   currency: string;
+  relatedProfileId?: number | null;
 }): Promise<RazorpayAutoPayInitPayload> {
   const { data } = await http.post<{
     subscription_id?: string;
@@ -119,6 +188,7 @@ export async function initiateAutoPaySubscription(body: {
   }>(API_ENDPOINTS.paymentSubscribeAuto, {
     plan_id: body.planId,
     currency: body.currency,
+    related_profile_id: body.relatedProfileId ?? null,
   });
   if (!data?.subscription_id || !data?.key) {
     throw new Error("Could not start auto-renew subscription");

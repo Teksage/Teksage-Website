@@ -11,8 +11,10 @@ import { SubscriptionPlanBenefits } from "@/components/settings/SubscriptionPlan
 import { SubscriptionPlanPicker } from "@/components/settings/SubscriptionPlanPicker";
 import { SETTINGS_PAGE_ASSETS } from "@/lib/constants/assets";
 import { SETTINGS_UI } from "@/lib/constants/settings-ui";
+import { useActiveProfileDisplay } from "@/hooks/useActiveProfileDisplay";
 import { useConsultationCurrency } from "@/hooks/useConsultationCurrency";
 import { useSubscriptionPage } from "@/hooks/useSubscriptionPage";
+import { getActiveProfileMeta } from "@/lib/active-profile";
 import { ROUTES } from "@/lib/constants/routes";
 import { SUBSCRIPTION_AUTO_PAY_DEFAULT_ENABLED } from "@/lib/constants/settings-subscriptions";
 import { isAutoPayEligiblePlan } from "@/lib/subscription-auto-pay";
@@ -25,6 +27,12 @@ type SettingsSubscriptionsViewProps = { onBack: () => void };
 export function SettingsSubscriptionsView({ onBack }: SettingsSubscriptionsViewProps) {
   const router = useRouter();
   const currency = useConsultationCurrency();
+  const active = useActiveProfileDisplay();
+  const memberMeta = getActiveProfileMeta();
+  const relatedProfileId =
+    active.isFamilyActive && memberMeta?.relatedProfileId
+      ? memberMeta.relatedProfileId
+      : null;
   const {
     SUB,
     isPremium,
@@ -47,7 +55,7 @@ export function SettingsSubscriptionsView({ onBack }: SettingsSubscriptionsViewP
     nextBillingDate,
     cancelAutoPay,
     activatingPremium,
-  } = useSubscriptionPage(currency);
+  } = useSubscriptionPage(currency, relatedProfileId);
   const autoPayEligible =
     selectedPlan != null && isAutoPayEligiblePlan(selectedPlan.planId, currency);
   const [autoPayEnabled, setAutoPayEnabled] = useState(
@@ -60,6 +68,7 @@ export function SettingsSubscriptionsView({ onBack }: SettingsSubscriptionsViewP
       planId: selectedPlan.planId,
       currency,
       autoPay: autoPayEligible && autoPayEnabled,
+      relatedProfileId,
     });
     router.push(ROUTES.settingsSubscriptionPayment);
   }
@@ -109,13 +118,25 @@ export function SettingsSubscriptionsView({ onBack }: SettingsSubscriptionsViewP
                 className="h-auto w-[7rem]"
               />
               <p className={cn(SETTINGS_UI.subscriptionTryPremiumTitle, "mt-3")}>
-                {SUB.tryPremium}
+                {active.isFamilyActive
+                  ? SUB.memberPlanTitle.replace("{name}", active.displayName)
+                  : SUB.tryPremium}
               </p>
+              {active.isFamilyActive ? (
+                <p className="mt-2 max-w-sm text-center text-sm text-white/70">
+                  {SUB.memberNoPlan}
+                </p>
+              ) : null}
             </div>
           ) : null}
           {isPremium ? (
             <>
               <SubscriptionCurrentPlanCard
+                title={
+                  active.isFamilyActive
+                    ? SUB.memberPlanTitle.replace("{name}", active.displayName)
+                    : undefined
+                }
                 symbol={symbol}
                 price={currentPrice}
                 tenureValue={tenureValue}

@@ -11,6 +11,7 @@ export const SETTINGS_SHELL_GRADIENT_CLASS = "mint-glow-surface";
 export const SETTINGS_SECTION_SUBTITLE = {
   "push-notifications": "Choose which alerts you want to receive.",
   language: "Select your preferred app language.",
+  family: "Add and manage family profiles for consultations and Ask.",
   faq: "Find answers to common questions about our astrology services.",
   support: "Got a question? Our support team is here to guide your path.",
   terms: "Please read these terms carefully before using Teksage.",

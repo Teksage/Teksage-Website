@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppLanguage } from "@/contexts/AppLanguageProvider";
 import { useI18nConstants } from "@/hooks/useT";
+import { useActiveCustomerId } from "@/hooks/useActiveCustomerId";
+import { usePremiumAccess } from "@/hooks/usePremiumAccess";
+import { isClientLoggedIn } from "@/lib/auth-session";
 import { DOWNLOAD_FILENAMES, PANCHANG_SCREEN } from "@/lib/constants";
 import { useAuthStore } from "@/store/auth.store";
 import { toIsoDate } from "@/lib/panchang-calendar";
@@ -20,9 +23,33 @@ import type { PanchangPayload } from "@/types";
 export function usePanchang() {
   const P = useI18nConstants(PANCHANG_SCREEN);
   const { version: languageVersion } = useAppLanguage();
-  const { user, isAuthenticated } = useAuthStore();
-  const isPremium = Boolean(user?.isPremium);
-  const mayFetch = isAuthenticated && isPremium;
+  const { user } = useAuthStore();
+  const activeCustomerId = useActiveCustomerId();
+  const {
+    hasPremiumAccess,
+    loading: premiumLoading,
+  } = usePremiumAccess();
+  const isPremium = hasPremiumAccess;
+
+  const [authReady, setAuthReady] = useState(false);
+  useEffect(() => {
+    const persist = useAuthStore.persist;
+    if (!persist?.hasHydrated || !persist?.onFinishHydration) {
+      setAuthReady(true);
+      return;
+    }
+    if (persist.hasHydrated()) {
+      setAuthReady(true);
+      return;
+    }
+    return persist.onFinishHydration(() => setAuthReady(true));
+  }, []);
+
+  const isAuthenticated = authReady && isClientLoggedIn();
+  /** Hydrating auth / Premium after profile switch — show loader, not login. */
+  const isBootstrapping = !authReady || (isAuthenticated && premiumLoading);
+  const mayFetch =
+    authReady && isAuthenticated && !premiumLoading && isPremium;
 
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const selectedIso = useMemo(() => toIsoDate(selectedDate), [selectedDate]);
@@ -41,20 +68,21 @@ export function usePanchang() {
         setError(e.message || P.loadErrorFallback);
       })
       .finally(() => setIsLoading(false));
-  }, [P.loadErrorFallback, mayFetch, selectedIso]);
+  }, [P.loadErrorFallback, mayFetch, selectedIso, activeCustomerId]);
 
   useEffect(() => {
     if (!mayFetch) {
-      queueMicrotask(() => {
-        setData(null);
-        setError(null);
-      });
+      setData(null);
+      setError(null);
+      setIsLoading(false);
       return;
     }
-    queueMicrotask(() => {
-      load();
-    });
-  }, [mayFetch, load, languageVersion]);
+    // Set loading synchronously so the page never paints an empty frame
+    // between Premium resolve and the fetch starting (profile switch).
+    setIsLoading(true);
+    setError(null);
+    void load();
+  }, [mayFetch, load, languageVersion, activeCustomerId]);
 
   async function sharePdf(): Promise<void> {
     if (!data?.panchangId) return;
@@ -76,6 +104,7 @@ export function usePanchang() {
     user,
     isAuthenticated,
     isPremium,
+    isBootstrapping,
     data,
     isLoading,
     error,

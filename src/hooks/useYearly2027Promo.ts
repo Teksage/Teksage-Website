@@ -39,14 +39,20 @@ export function useYearly2027Promo(enabled = true) {
       const localHidden = readPromoHiddenLocal() === localTodayIso();
       setLoading(true);
       try {
-        // DB is source of truth — clearing dismissed_on in DB must show promo again.
+        // Server dismiss is per active chip; local key is also per customer id.
         const next = await fetchYearly2027PromoStatus(ensure);
-        if (next.hiddenToday) {
+        if (next.hiddenToday || localHidden) {
           writePromoHiddenLocal(localTodayIso());
+          setStatus({
+            ...next,
+            showBanner: false,
+            showSheet: false,
+            hiddenToday: true,
+          });
         } else {
           clearPromoHiddenLocal();
+          setStatus(next);
         }
-        setStatus(next);
       } catch {
         setStatus((prev) =>
           localHidden
