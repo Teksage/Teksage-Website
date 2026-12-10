@@ -6,6 +6,7 @@ export const FAMILY_COPY = {
   addMember: "Add family member",
   membersTitle: "Family members",
   premiumRequired: "Active Premium is required to add a family member.",
+  actionFailed: "Something went wrong. Please try again.",
   subscribeToUse:
     "Subscribe to Premium to use this feature.",
   premiumBadge: "PREMIUM",
@@ -40,12 +41,17 @@ export const FAMILY_COPY = {
   placeOfBirth: "Place of birth",
   preferredLocation: "Current Location",
   currentLocation: "Current Location",
+  currentLocationRequired: "Current location is required",
   saveMember: "Save member",
   saveMemberBusy: "Save member...",
   editMember: "Edit family member",
   editAction: "Edit",
   cancel: "Cancel",
   removeMember: "Remove",
+  removeConfirmTitle: "Remove family member?",
+  removeConfirmBody:
+    "Are you sure you want to remove {name}? If they have an active Premium plan, it will also be removed.",
+  removeConfirmCta: "Remove",
   birthEditLocked: "Birth details can only be edited once.",
   manageFamily: "Manage family",
   emptyMembers: "No family members yet. Add one to switch profiles from Home.",
@@ -133,9 +139,9 @@ export const FAMILY_INVITE_UI = {
   title: `${TYPO.sizeSm} ${TYPO.weightSemibold} text-[var(--color-brand-black)]`,
   hint: `${TYPO.sizeXs} text-neutral-500`,
   options: "flex flex-wrap gap-2",
-  option: `${TYPO.sizeSm} rounded-full border border-neutral-300 bg-white px-3 py-1.5`,
+  option: `${TYPO.sizeSm} rounded-full border border-neutral-300 bg-white px-3 py-1.5 transition-colors hover:border-[#10B100]/60`,
   optionActive:
-    "border-[var(--color-brand-green)] bg-[var(--color-brand-green)]/10 text-[var(--color-brand-green)]",
+    "border-[#10B100] bg-[#10B100]/10 font-semibold text-[#0b7d00]",
   input:
-    "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-[var(--color-brand-green)]",
+    "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#10B100]",
 } as const;

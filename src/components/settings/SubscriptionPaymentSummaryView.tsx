@@ -51,6 +51,7 @@ import {
 } from "@/lib/partner-discount";
 import { fetchProfile } from "@/lib/services/profile";
 import {
+  applyFamilyMemberPlanPrices,
   applySubscriptionCoupon,
   fetchPremiumPlanById,
   fetchPremiumPlans,
@@ -124,15 +125,29 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
       setRelatedProfileId(targetRelated);
 
       try {
-        const [fetched, profile] = await Promise.all([
+        const [catalogPlan, profile] = await Promise.all([
           fetchPremiumPlanById(targetPlanId),
           fetchProfile().catch(() => null),
         ]);
         if (cancelled) return;
-        if (!fetched) {
+        if (!catalogPlan) {
           setError(P.loadFailed);
           return;
         }
+        // Buying for a family member: the catalog row is the full price.
+        // Apply the server quote (₹49 / $2 while the primary has Premium),
+        // same as the plans list and the mobile app.
+        const fetched =
+          targetRelated && targetRelated > 0
+            ? (
+                await applyFamilyMemberPlanPrices(
+                  [catalogPlan],
+                  targetCurrency,
+                  targetRelated
+                )
+              )[0] ?? catalogPlan
+            : catalogPlan;
+        if (cancelled) return;
         if (profile) {
           const token = useAuthStore.getState().token;
           if (token) useAuthStore.getState().setAuth(profile, token);

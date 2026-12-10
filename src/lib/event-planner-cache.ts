@@ -7,6 +7,7 @@ import type {
   EventPlannerCacheKeyInput,
 } from "@/types/event-planner-cache";
 import type { MuhurthaPayload } from "@/types/muhurtha";
+import { getActiveCustomerId } from "@/lib/active-profile";
 
 function isExpired(expiresAt: string): boolean {
   const expiresMs = Date.parse(expiresAt);
@@ -21,7 +22,12 @@ function computeExpiresAt(fromMs = Date.now()): string {
 }
 
 export function eventPlannerCacheKey(params: EventPlannerCacheKeyInput): string {
-  return buildEventPlannerCacheKey(params);
+  // Results depend on the active chip's chart: keep each family profile separate.
+  const profileId = getActiveCustomerId();
+  return buildEventPlannerCacheKey({
+    ...params,
+    userId: profileId > 0 ? `${params.userId}:p${profileId}` : params.userId,
+  });
 }
 
 export function readEventPlannerCache(

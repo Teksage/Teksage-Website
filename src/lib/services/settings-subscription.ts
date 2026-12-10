@@ -60,6 +60,9 @@ export async function fetchPremiumPlans(): Promise<SubscriptionPlan[]> {
 
 type PlanQuote = {
   base: number;
+  cgst?: number;
+  sgst?: number;
+  total?: number;
   plan_id?: number | null;
   currency?: string;
 };
@@ -104,16 +107,27 @@ export async function applyFamilyMemberPlanPrices(
         });
         const base = Number(q.base);
         if (!Number.isFinite(base) || base <= 0) return plan;
+        // Use the server quote as-is: GST is on the member price and the
+        // total includes it (e.g. 49 + 4.41 + 4.41 = 57.82). Never keep the
+        // catalog plan's GST amounts, which were worked out on the full price.
+        const cgst = Number(q.cgst ?? 0) || 0;
+        const sgst = Number(q.sgst ?? 0) || 0;
+        const quotedTotal = Number(q.total);
+        const total = Number.isFinite(quotedTotal) && quotedTotal > 0
+          ? quotedTotal
+          : base + cgst + sgst;
         return currency === "INR"
           ? {
               ...plan,
               localPlanPrice: base,
-              localTotalAmount: base,
+              localTotalAmount: total,
+              cgstAmount: cgst,
+              sgstAmount: sgst,
             }
           : {
               ...plan,
               foreignPlanPrice: base,
-              foreignTotalAmount: base,
+              foreignTotalAmount: total,
             };
       } catch {
         return plan;

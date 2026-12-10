@@ -1,6 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useState } from "react";
+import { useActiveProfileDisplay } from "@/hooks/useActiveProfileDisplay";
+import { getActiveProfileMeta } from "@/lib/active-profile";
+import { fetchFamilyMembers } from "@/lib/services/family";
 import { useI18nConstants, useT } from "@/hooks/useT";
 import { useViewerTimezone } from "@/hooks/useViewerTimezone";
 import { cn } from "@/lib/utils";
@@ -43,6 +47,34 @@ export function ConsultationCheckoutDetailsPanel({
   const viewerZone = useViewerTimezone();
   const dateLocale = bcp47FromAppLocale(locale);
   const L = CONSULTATION_CHECKOUT_LAYOUT;
+  // Multi-profile: make it obvious whose chart this consultation is for.
+  const activeProfile = useActiveProfileDisplay();
+  const [memberRelation, setMemberRelation] = useState("");
+  useEffect(() => {
+    if (!activeProfile.isFamilyActive) {
+      setMemberRelation("");
+      return;
+    }
+    const relatedId = getActiveProfileMeta()?.relatedProfileId ?? 0;
+    let cancelled = false;
+    fetchFamilyMembers()
+      .then((rows) => {
+        if (cancelled) return;
+        const row = rows.find((m) => m.id === relatedId);
+        const rel = (row?.relationship ?? "").trim();
+        setMemberRelation(rel ? rel[0].toUpperCase() + rel.slice(1) : "");
+      })
+      .catch(() => {
+        if (!cancelled) setMemberRelation("");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeProfile.isFamilyActive, activeProfile.activeCustomerId]);
+  const bookingForName = activeProfile.displayName || "";
+  const bookingForRelation = activeProfile.isFamilyActive
+    ? memberRelation
+    : CC.bookingForSelf;
   const astroSubtitle = [
     CC.videoCallLabel,
     langLabel,
@@ -128,11 +160,31 @@ export function ConsultationCheckoutDetailsPanel({
 
       <div className={cn(L.card, L.cardBody)}>
         <div className={L.birthHeader}>
-          <h2 className={L.birthTitle}>{CC.birthDetailsTitle}</h2>
-          <a href={ROUTES.profile} className={L.textLink}>
+          <h2 className={L.birthTitle}>
+            {activeProfile.isFamilyActive && bookingForName
+              ? formatNameCopy(CC.memberBirthDetailsTitle, bookingForName)
+              : CC.birthDetailsTitle}
+          </h2>
+          <a
+            href={
+              activeProfile.isFamilyActive
+                ? `${ROUTES.settings}/family`
+                : ROUTES.profile
+            }
+            className={L.textLink}
+          >
             {CC.editProfile}
           </a>
         </div>
+        {bookingForName ? (
+          <p className="mb-3 text-sm text-black/60">
+            {CC.bookingForLabel}:{" "}
+            <span className="font-semibold text-[var(--color-brand-black)]">
+              {bookingForName}
+              {bookingForRelation ? ` (${bookingForRelation})` : ""}
+            </span>
+          </p>
+        ) : null}
         <div className={L.birthGrid}>
           {birthCells.map(({ label, value }) => (
             <div key={label} className={L.birthCell}>

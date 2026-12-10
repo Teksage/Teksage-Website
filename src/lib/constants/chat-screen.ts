@@ -20,7 +20,7 @@ export const CHAT_SCREEN = {
   speakLabel: "Speak",
   sendAria: "Send message",
   backAria: "Go back",
-  plansCta: "Plans",
+  plansCta: "Subscribe Now",
   sendLabel: "Send",
   bootError: "Could not start chat. Please try again.",
   wsConnectError: "Could not connect to chat. Check your network and try again.",

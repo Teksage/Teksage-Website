@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useActiveCustomerId } from "@/hooks/useActiveCustomerId";
 import { ROUTES } from "@/lib/constants/routes";
 import {
   clearPromoHiddenLocal,
@@ -24,9 +25,19 @@ const EMPTY: Yearly2027PromoStatus = {
   generating: false,
 };
 
+function forceHidden(status: Yearly2027PromoStatus): Yearly2027PromoStatus {
+  return {
+    ...status,
+    showBanner: false,
+    showSheet: false,
+    hiddenToday: true,
+  };
+}
+
 export function useYearly2027Promo(enabled = true) {
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const activeCustomerId = useActiveCustomerId();
   const [status, setStatus] = useState<Yearly2027PromoStatus>(EMPTY);
   const [loading, setLoading] = useState(false);
 
@@ -39,48 +50,37 @@ export function useYearly2027Promo(enabled = true) {
       const localHidden = readPromoHiddenLocal() === localTodayIso();
       setLoading(true);
       try {
-        // Server dismiss is per active chip; local key is also per customer id.
+        // Server + local dismiss are both scoped to the active customer chip.
         const next = await fetchYearly2027PromoStatus(ensure);
         if (next.hiddenToday || localHidden) {
           writePromoHiddenLocal(localTodayIso());
-          setStatus({
-            ...next,
-            showBanner: false,
-            showSheet: false,
-            hiddenToday: true,
-          });
+          setStatus(forceHidden(next));
         } else {
           clearPromoHiddenLocal();
           setStatus(next);
         }
       } catch {
-        setStatus((prev) =>
-          localHidden
-            ? { ...prev, showBanner: false, showSheet: false, hiddenToday: true }
-            : prev
-        );
+        setStatus((prev) => (localHidden ? forceHidden(prev) : prev));
       } finally {
         setLoading(false);
       }
     },
-    [enabled, isAuthenticated]
+    [enabled, isAuthenticated, activeCustomerId]
   );
 
   useEffect(() => {
+    setStatus(EMPTY);
     void refresh(true);
   }, [refresh]);
 
   const dismiss = useCallback(async () => {
     writePromoHiddenLocal(localTodayIso());
-    setStatus((prev) => ({
-      ...prev,
-      showBanner: false,
-      showSheet: false,
-      hiddenToday: true,
-    }));
+    setStatus((prev) => forceHidden(prev));
     try {
       const next = await dismissYearly2027Promo();
-      setStatus(next);
+      // Keep hidden even if the server briefly returns show flags.
+      writePromoHiddenLocal(localTodayIso());
+      setStatus(forceHidden(next));
     } catch {
       /* local hide already applied */
     }

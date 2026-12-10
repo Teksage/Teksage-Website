@@ -24,6 +24,30 @@ function planPrice(plan: SubscriptionPlan, currency: "INR" | "USD"): number {
   return currency === "INR" ? plan.localPlanPrice : plan.foreignPlanPrice;
 }
 
+function normalizeTenureUnit(unit: string | undefined | null): string {
+  return (unit ?? "").trim().toLowerCase().replace(/s$/, "");
+}
+
+/**
+ * True when `plan` is the plan the profile is already on: the same catalog id,
+ * or the same length (e.g. a member on the ₹49 family 1-month plan must not be
+ * offered the regular 1-month plan as an "upgrade").
+ */
+function isCurrentPlan(
+  plan: SubscriptionPlan,
+  currentPlanId: number | null,
+  currentTenureValue: number | null,
+  currentTenureUnit: string | null
+): boolean {
+  if (currentPlanId != null && plan.planId === currentPlanId) return true;
+  if (currentTenureValue == null || !currentTenureUnit) return false;
+  return (
+    plan.tenureValue === currentTenureValue &&
+    normalizeTenureUnit(plan.tenureCount) ===
+      normalizeTenureUnit(currentTenureUnit)
+  );
+}
+
 function planOriginalPrice(
   plan: SubscriptionPlan,
   currency: "INR" | "USD"
@@ -126,7 +150,15 @@ export function useSubscriptionPage(
     setPlans(sorted);
     const list =
       settings.isPremium && settings.subscription?.planId != null
-        ? sorted.filter((p) => p.planId !== settings.subscription?.planId)
+        ? sorted.filter(
+            (p) =>
+              !isCurrentPlan(
+                p,
+                settings.subscription?.planId ?? null,
+                pd?.tenureValue ?? null,
+                pd?.tenureCount ?? null
+              )
+          )
         : sorted;
     const higher = list.filter((p) => planPrice(p, currency) > price);
     const pickFrom = higher.length > 0 ? higher : list;
@@ -190,8 +222,10 @@ export function useSubscriptionPage(
 
   const pickerPlans = useMemo(() => {
     if (!isPremium || currentPlanId == null) return sortedPlans;
-    return sortedPlans.filter((p) => p.planId !== currentPlanId);
-  }, [sortedPlans, isPremium, currentPlanId]);
+    return sortedPlans.filter(
+      (p) => !isCurrentPlan(p, currentPlanId, tenureValue, tenureUnit)
+    );
+  }, [sortedPlans, isPremium, currentPlanId, tenureValue, tenureUnit]);
 
   const hasUpgradePath = useMemo(
     () => pickerPlans.some((p) => planPrice(p, currency) > currentPrice),

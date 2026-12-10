@@ -32,7 +32,11 @@ export function HomeDashboardHeader({
         <div className="flex items-center justify-between gap-2 py-3.5 sm:py-4">
           <h1 className={HOME_DASHBOARD_UI.headerGreeting}>{greeting}</h1>
           <div className="flex shrink-0 items-center gap-2">
-            {isAuthenticated ? <FamilyProfileChips /> : null}
+            {isAuthenticated ? (
+              <div className="hidden lg:block">
+                <FamilyProfileChips />
+              </div>
+            ) : null}
             <AuthGatedLink
               href={ROUTES.notifications}
               returnPath={ROUTES.notifications}

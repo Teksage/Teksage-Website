@@ -6,6 +6,9 @@ export interface RawProfileResponse {
   user_id?: number | string;
   first_name?: string | null;
   last_name?: string | null;
+  /** Account owner — never the active family chip. */
+  account_first_name?: string | null;
+  account_last_name?: string | null;
   email?: string | null;
   mobile_number?: string | null;
   country_code?: string | null;
@@ -78,8 +81,10 @@ export function mapRawProfileToUserProfile(
   raw: RawProfileResponse,
   options?: { isProfileUpdated?: boolean }
 ): UserProfile {
-  const first = raw.first_name?.trim() ?? "";
-  const last = raw.last_name?.trim() ?? "";
+  // Auth / Primary row always uses the account owner, not the active family chip.
+  const first =
+    (raw.account_first_name ?? raw.first_name)?.trim() ?? "";
+  const last = (raw.account_last_name ?? raw.last_name)?.trim() ?? "";
   const name =
     [first, last].filter(Boolean).join(" ") ||
     raw.email?.trim() ||

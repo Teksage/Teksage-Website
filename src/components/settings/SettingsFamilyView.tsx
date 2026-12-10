@@ -6,6 +6,7 @@ import { useI18nConstants } from "@/hooks/useT";
 import { FamilyAddMemberForm } from "@/components/family/FamilyAddMemberForm";
 import { FamilyMemberCard } from "@/components/family/FamilyMemberCard";
 import { FamilyPremiumGate } from "@/components/family/FamilyPremiumGate";
+import { SettingsModalDialog } from "@/components/settings/SettingsModalDialog";
 import { useFamilyMembers } from "@/hooks/useFamilyMembers";
 import { usePremiumAccess } from "@/hooks/usePremiumAccess";
 import {
@@ -27,19 +28,33 @@ export function SettingsFamilyView() {
   const { accountHasPremium, loading: premiumLoading } = usePremiumAccess();
   const [mode, setMode] = useState<"list" | "add" | "edit">("list");
   const [editing, setEditing] = useState<FamilyMember | null>(null);
+  const [removing, setRemoving] = useState<FamilyMember | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
   const canAdd = accountHasPremium && members.length < FAMILY_LIMITS.maxActive;
   const showGate = !accountHasPremium && members.length === 0;
 
-  async function onRemove(id: number) {
+  async function confirmRemove() {
+    if (!removing) return;
+    setRemoveBusy(true);
     try {
-      await removeMember(id);
+      await removeMember(removing.id);
+      setRemoving(null);
       await refresh();
     } catch (err) {
-      showErrorAppSnackBar(getAxiosErrorDetail(err) || copy.premiumRequired);
+      showErrorAppSnackBar(getAxiosErrorDetail(err) || copy.actionFailed);
+    } finally {
+      setRemoveBusy(false);
     }
   }
 
-  if ((mode === "add" || mode === "edit") && accountHasPremium) {
+  const removeName =
+    removing?.display_name ||
+    [removing?.first_name, removing?.last_name].filter(Boolean).join(" ").trim() ||
+    copy.family;
+  const removeMessage = copy.removeConfirmBody.replace("{name}", removeName);
+
+  // Premium gates adding only; existing members stay editable/removable.
+  if ((mode === "add" && accountHasPremium) || mode === "edit") {
     return (
       <div className="rounded-2xl border border-black/[0.06] bg-white p-4 shadow-[0_1px_6px_rgb(0_0_0_/_0.04)] sm:p-5">
         <FamilyAddMemberForm
@@ -113,18 +128,31 @@ export function SettingsFamilyView() {
               key={m.id}
               member={m}
               onEdit={(member) => {
-                if (!accountHasPremium) {
-                  showErrorAppSnackBar(copy.premiumRequired);
-                  return;
-                }
                 setEditing(member);
                 setMode("edit");
               }}
-              onRemove={(id) => void onRemove(id)}
+              onRemove={(id) => {
+                const row = members.find((m) => m.id === id) ?? null;
+                setRemoving(row);
+              }}
             />
           ))}
         </ul>
       )}
+      <SettingsModalDialog
+        open={removing != null}
+        onClose={() => {
+          if (removeBusy) return;
+          setRemoving(null);
+        }}
+        message={`${copy.removeConfirmTitle}\n\n${removeMessage}`}
+        cancelLabel={copy.cancel}
+        confirmLabel={copy.removeConfirmCta}
+        confirmDisabled={removeBusy}
+        onConfirm={() => {
+          void confirmRemove();
+        }}
+      />
     </div>
   );
 }

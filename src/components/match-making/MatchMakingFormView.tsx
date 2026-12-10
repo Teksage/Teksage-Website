@@ -2,10 +2,11 @@
 
 import { useI18nConstants } from "@/hooks/useT";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { buttonVariants } from "@/components/ui/button";
+import { LoadingOverlay } from "@/components/common/LoadingOverlay";
 import { MatchMakingPartnerSection } from "@/components/match-making/MatchMakingPartnerSection";
 import { MATCH_MAKING_ASSETS } from "@/lib/constants/prediction-assets";
 import { MATCH_MAKING_SCREEN } from "@/lib/constants/match-making-screen";
@@ -17,13 +18,18 @@ import {
   normalizeProfileDateForApi,
   normalizeProfileTimeForApi,
 } from "@/lib/profile-birth-normalize";
-import { submitCompatibility } from "@/lib/services/match-making";
-import { useAuthStore } from "@/store/auth.store";
+import {
+  checkMatchMakingExists,
+  submitCompatibility,
+} from "@/lib/services/match-making";
+import { useActiveCustomerId } from "@/hooks/useActiveCustomerId";
+import { useHydratedLoggedIn } from "@/hooks/useHydratedLoggedIn";
 
 export function MatchMakingFormView() {
   const MM = useI18nConstants(MATCH_MAKING_SCREEN);
   const router = useRouter();
-  const { isAuthenticated } = useAuthStore();
+  const { ready: authReady, loggedIn } = useHydratedLoggedIn();
+  const activeCustomerId = useActiveCustomerId();
   const [boyName, setBoyName] = useState("");
   const [girlName, setGirlName] = useState("");
   const [boyDob, setBoyDob] = useState("");
@@ -36,6 +42,25 @@ export function MatchMakingFormView() {
   const [girlPobFull, setGirlPobFull] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [hasSavedMatch, setHasSavedMatch] = useState(false);
+
+  useEffect(() => {
+    if (!authReady || !loggedIn) {
+      setHasSavedMatch(false);
+      return;
+    }
+    let cancelled = false;
+    checkMatchMakingExists()
+      .then((exists) => {
+        if (!cancelled) setHasSavedMatch(exists);
+      })
+      .catch(() => {
+        if (!cancelled) setHasSavedMatch(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, loggedIn, activeCustomerId]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -67,7 +92,15 @@ export function MatchMakingFormView() {
     }
   }
 
-  if (!isAuthenticated) {
+  if (!authReady) {
+    return (
+      <div className={cn(PAGE_SHELL.column, PAGE_SHELL.root, MATCH_MAKING_LAYOUT.pageRoot)}>
+        <LoadingOverlay open />
+      </div>
+    );
+  }
+
+  if (!loggedIn) {
     return (
       <div className={cn(PAGE_SHELL.column, PAGE_SHELL.root, "bg-[var(--color-brand-bg)]")}>
         <div className="mx-auto max-w-lg px-5 py-10 text-center">
@@ -151,12 +184,14 @@ export function MatchMakingFormView() {
           {busy ? MM.submitting : MM.calculateCta}
           <Image src={MATCH_MAKING_ASSETS.ring} alt="" width={22} height={22} unoptimized />
         </button>
-        <Link
-          href={ROUTES.matchmakingDetails}
-          className="text-center text-sm font-semibold text-white underline-offset-2 hover:underline"
-        >
-          {MM.viewSavedMatch}
-        </Link>
+        {hasSavedMatch ? (
+          <Link
+            href={ROUTES.matchmakingDetails}
+            className="text-center text-sm font-semibold text-white underline-offset-2 hover:underline"
+          >
+            {MM.viewSavedMatch}
+          </Link>
+        ) : null}
       </form>
     </div>
   );

@@ -33,6 +33,7 @@ export * from "./default-profile";
 export * from "./partner-referral";
 export * from "./family-ui";
 export * from "./family-switcher-ui";
+export * from "./family-arc-menu-ui";
 export * from "./downloads";
 export * from "./loader-ui";
 export * from "./brand-login-logo";

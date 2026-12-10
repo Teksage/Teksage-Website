@@ -1,26 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { ProfileLocationField } from "@/components/settings/ProfileLocationField";
+import { FamilyAddMemberFields } from "@/components/family/FamilyAddMemberFields";
 import { useI18nConstants } from "@/hooks/useT";
 import { useFamilyMembers } from "@/hooks/useFamilyMembers";
 import { FAMILY_COPY, FAMILY_FORM_UI } from "@/lib/constants/family-ui";
+import { PROFILE_FORM_VALIDATION } from "@/lib/constants/profile-form-validation";
 import {
   buildFamilyMemberPayload,
   isFamilyBirthLocked,
   toTimeInput,
 } from "@/lib/family-form";
+import { translateFamilyMemberFieldErrors } from "@/lib/family-form-error-messages";
+import {
+  familyMemberFieldErrors,
+  hasFamilyMemberFieldErrors,
+  type FamilyMemberFieldErrors,
+} from "@/lib/family-form-validation";
 import { MARATHON_CHECKOUT } from "@/lib/constants/marathon-checkout";
 import { MARATHON_COPY } from "@/lib/constants/marathon";
 import { MARATHON_FLOW_COPY } from "@/lib/constants/marathon-flow-copy";
 import { PROFILE_DETAILS } from "@/lib/constants/profile-details";
+import { RELATED_RELATIONSHIP_COPY } from "@/lib/constants/related-profiles";
 import {
-  RELATED_RELATIONSHIP_COPY,
-  RELATED_RELATIONSHIP_IDS,
-} from "@/lib/constants/related-profiles";
-import { showErrorAppSnackBar, showSuccessAppSnackBar } from "@/lib/app-snackbar";
+  showErrorAppSnackBar,
+  showInfoAppSnackBar,
+  showSuccessAppSnackBar,
+} from "@/lib/app-snackbar";
 import { getAxiosErrorDetail } from "@/lib/axios-error-detail";
 import { cn } from "@/lib/utils";
 import type { FamilyAddMemberFormProps } from "@/types";
@@ -34,6 +41,7 @@ export function FamilyAddMemberForm({
   const marathon = useI18nConstants(MARATHON_COPY);
   const flow = useI18nConstants(MARATHON_FLOW_COPY);
   const details = useI18nConstants(PROFILE_DETAILS);
+  const validation = useI18nConstants(PROFILE_FORM_VALIDATION);
   const relations = useI18nConstants(RELATED_RELATIONSHIP_COPY);
   const layout = MARATHON_CHECKOUT;
   const fieldUi = FAMILY_FORM_UI;
@@ -42,6 +50,7 @@ export function FamilyAddMemberForm({
   const birthLocked = isFamilyBirthLocked(member);
 
   const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<FamilyMemberFieldErrors>({});
   const [firstName, setFirstName] = useState(member?.first_name ?? "");
   const [lastName, setLastName] = useState(member?.last_name ?? "");
   const [relationship, setRelationship] = useState(member?.relationship ?? "");
@@ -54,18 +63,35 @@ export function FamilyAddMemberForm({
     member?.preferred_location ?? ""
   );
 
+  function clearError(field: keyof FamilyMemberFieldErrors) {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!relationship) {
-      showErrorAppSnackBar(marathon.relationshipRequired);
-      return;
-    }
     const birthPlace = (pobFull || pob).trim();
-    const currentPlace = (locationFull || location).trim() || birthPlace;
-    if (!birthPlace) {
-      showErrorAppSnackBar(copy.placeOfBirth);
-      return;
-    }
+    const currentPlace = (locationFull || location).trim();
+    const fieldErrors = translateFamilyMemberFieldErrors(
+      familyMemberFieldErrors({
+        firstName,
+        lastName,
+        relationship,
+        dob,
+        tob,
+        birthPlace,
+        currentPlace,
+      }),
+      validation,
+      copy.selectRelationship
+    );
+    setErrors(fieldErrors);
+    if (hasFamilyMemberFieldErrors(fieldErrors)) return;
+
     const payload = buildFamilyMemberPayload({
       firstName,
       lastName,
@@ -82,67 +108,91 @@ export function FamilyAddMemberForm({
       showSuccessAppSnackBar(isEdit ? copy.editMember : copy.addMember);
       onSaved();
     } catch (err) {
-      showErrorAppSnackBar(getAxiosErrorDetail(err) || copy.premiumRequired);
+      showErrorAppSnackBar(
+        getAxiosErrorDetail(err) ||
+          (isEdit ? copy.actionFailed : copy.premiumRequired)
+      );
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <form onSubmit={onSubmit} className={cn(layout.pair, "mt-0")}>
+    <form onSubmit={onSubmit} className={cn(layout.pair, "mt-0")} noValidate>
       <p className={cn(layout.span, layout.stepTitle)}>
         {isEdit ? copy.editMember : copy.addMember}
       </p>
-      <label className={layout.fieldStack}>
-        <span className={layout.label}>{copy.firstName}</span>
-        <Input className={fieldUi.field} value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
-      </label>
-      <label className={layout.fieldStack}>
-        <span className={layout.label}>{copy.lastName}</span>
-        <Input className={fieldUi.field} value={lastName} onChange={(e) => setLastName(e.target.value)} required />
-      </label>
-      <label className={cn(layout.fieldStack, layout.span)}>
-        <span className={layout.label}>{marathon.relationship}</span>
-        <select className={fieldUi.select} value={relationship} onChange={(e) => setRelationship(e.target.value)} required>
-          <option value="">{marathon.relationship}</option>
-          {RELATED_RELATIONSHIP_IDS.map((id) => (
-            <option key={id} value={id}>{relations[id]}</option>
-          ))}
-        </select>
-      </label>
-      <label className={layout.fieldStack}>
-        <span className={layout.label}>{copy.dateOfBirth}</span>
-        <Input className={fieldUi.field} type="date" value={dob} onChange={(e) => setDob(e.target.value)} required disabled={birthLocked} />
-      </label>
-      <label className={layout.fieldStack}>
-        <span className={layout.label}>{copy.timeOfBirth}</span>
-        <Input className={fieldUi.field} type="time" value={tob} onChange={(e) => setTob(e.target.value)} required disabled={birthLocked} />
-      </label>
-      <ProfileLocationField
-        label={copy.placeOfBirth}
-        value={pob}
-        fullLocation={pobFull}
-        isEditable={!birthLocked}
-        placeholder={flow.birthCity}
-        labelClassName={layout.label}
-        inputClassName={cn(layout.locationField, "font-normal")}
-        onChange={(city, full) => { setPob(city); setPobFull(full); }}
-      />
-      <ProfileLocationField
-        label={details.currentLocation}
-        value={location}
-        fullLocation={locationFull}
-        isEditable
-        placeholder={flow.liveCity}
-        labelClassName={layout.label}
-        inputClassName={cn(layout.locationField, "font-normal")}
-        onChange={(city, full) => { setLocation(city); setLocationFull(full); }}
+      <FamilyAddMemberFields
+        firstName={firstName}
+        lastName={lastName}
+        relationship={relationship}
+        dob={dob}
+        tob={tob}
+        pob={pob}
+        pobFull={pobFull}
+        location={location}
+        locationFull={locationFull}
+        birthLocked={birthLocked}
+        errors={errors}
+        labels={{
+          firstName: copy.firstName,
+          lastName: copy.lastName,
+          relationship: marathon.relationship,
+          dateOfBirth: copy.dateOfBirth,
+          timeOfBirth: copy.timeOfBirth,
+          placeOfBirth: copy.placeOfBirth,
+          currentLocation: details.currentLocation,
+          birthCity: flow.birthCity,
+          liveCity: flow.liveCity,
+          relations,
+        }}
+        onFirstName={(value) => {
+          setFirstName(value);
+          clearError("firstName");
+        }}
+        onLastName={(value) => {
+          setLastName(value);
+          clearError("lastName");
+        }}
+        onRelationship={(value) => {
+          setRelationship(value);
+          clearError("relationship");
+        }}
+        onDob={(value) => {
+          setDob(value);
+          clearError("dob");
+        }}
+        onTob={(value) => {
+          setTob(value);
+          clearError("tob");
+        }}
+        onPob={(city, full) => {
+          setPob(city);
+          setPobFull(full);
+          clearError("placeOfBirth");
+        }}
+        onLocation={(city, full) => {
+          setLocation(city);
+          setLocationFull(full);
+          clearError("currentLocation");
+        }}
+        onBirthLockedTap={() => {
+          showInfoAppSnackBar(copy.birthEditLocked);
+        }}
       />
       {birthLocked ? (
-        <p className={cn(layout.span, "text-xs text-black/50")}>{copy.birthEditLocked}</p>
+        <p className={cn(layout.span, "text-xs text-black/50")}>
+          {copy.birthEditLocked}
+        </p>
       ) : null}
       <div className={fieldUi.actions}>
-        <Button type="button" variant="outline" className={fieldUi.cancelBtn} onClick={onCancel} disabled={busy}>
+        <Button
+          type="button"
+          variant="outline"
+          className={fieldUi.cancelBtn}
+          onClick={onCancel}
+          disabled={busy}
+        >
           {copy.cancel}
         </Button>
         <Button type="submit" disabled={busy} className={fieldUi.saveBtn}>
