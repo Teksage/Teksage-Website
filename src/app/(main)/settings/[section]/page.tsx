@@ -4,6 +4,7 @@ import { notFound, useParams, useRouter } from "next/navigation";
 import { MainTabViewportBackdrop } from "@/components/common/MainTabViewportBackdrop";
 import { SettingsDeleteAccountView } from "@/components/settings/SettingsDeleteAccountView";
 import { SettingsFamilyView } from "@/components/settings/SettingsFamilyView";
+import { SettingsReferEarnView } from "@/components/settings/SettingsReferEarnView";
 import { PrimaryOnlyGuard } from "@/components/family/PrimaryOnlyGuard";
 import { SettingsFaqView } from "@/components/settings/SettingsFaqView";
 import { SettingsLanguageView } from "@/components/settings/SettingsLanguageView";
@@ -45,6 +46,7 @@ const MINT_SECTIONS = new Set<SettingsSectionSlug>([
   "terms",
   "privacy",
   "delete-account",
+  "refer-earn",
 ]);
 
 export default function SettingsSectionPage() {
@@ -90,6 +92,12 @@ export default function SettingsSectionPage() {
             title={SETTINGS_SECTION_TITLE.privacy}
             blocks={PRIVACY_LEGAL_BLOCKS}
           />
+        );
+      case "refer-earn":
+        return (
+          <PrimaryOnlyGuard>
+            <SettingsReferEarnView />
+          </PrimaryOnlyGuard>
         );
       case "delete-account":
         return (

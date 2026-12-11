@@ -15,14 +15,15 @@ type PartnerDiscountApi = {
   code?: string | null;
   code_active?: boolean;
   message?: string | null;
+  source?: string | null;
+  consult_cap_inr?: number | null;
+  welcome_status?: string | null;
+  welcome_cap_inr?: number | null;
+  welcome_plan_id?: number | null;
 };
 
-/** Live partner discount (respects admin active/inactive immediately). */
-export async function fetchPartnerMyDiscount(): Promise<PartnerDiscountState | null> {
-  const { data } = await http.get<PartnerDiscountApi>(
-    API_ENDPOINTS.partnerMyDiscount
-  );
-  if (!data) return null;
+/** API → client shape (profile `partner_discount` and `/my-discount`). */
+export function mapPartnerDiscount(data: PartnerDiscountApi): PartnerDiscountState {
   return {
     hasDiscount: Boolean(data.has_discount),
     consultPct: Number(data.consult_pct || 0),
@@ -37,5 +38,21 @@ export async function fetchPartnerMyDiscount(): Promise<PartnerDiscountState | n
     codeActive:
       data.code_active === undefined ? true : Boolean(data.code_active),
     message: data.message || undefined,
+    source: data.source || undefined,
+    consultCapInr: data.consult_cap_inr ? Number(data.consult_cap_inr) : undefined,
+    welcomeStatus: data.welcome_status || "na",
+    welcomeCapInr: data.welcome_cap_inr ? Number(data.welcome_cap_inr) : undefined,
+    welcomePlanId: data.welcome_plan_id ? Number(data.welcome_plan_id) : undefined,
   };
+}
+
+export type { PartnerDiscountApi };
+
+/** Live partner discount (respects admin active/inactive immediately). */
+export async function fetchPartnerMyDiscount(): Promise<PartnerDiscountState | null> {
+  const { data } = await http.get<PartnerDiscountApi>(
+    API_ENDPOINTS.partnerMyDiscount
+  );
+  if (!data) return null;
+  return mapPartnerDiscount(data);
 }

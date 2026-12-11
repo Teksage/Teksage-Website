@@ -17,6 +17,7 @@ export const SETTINGS_SECTION_SUBTITLE = {
   terms: "Please read these terms carefully before using Teksage.",
   privacy: "How we collect, use, and protect your information.",
   "delete-account": "We're sorry to see you go. Tell us why so we can improve.",
+  "refer-earn": "Invite friends to Teksage and earn consultation rewards.",
 } as const;
 
 export const SETTINGS_LAYOUT = {

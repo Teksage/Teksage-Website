@@ -71,6 +71,7 @@ export const PRIMARY_ONLY_SETTINGS_LINK_IDS = [
   "whatsapp-updates",
   "family",
   "change-contact",
+  "refer-earn",
 ] as const;
 
 export const FAMILY_LIMITS = {

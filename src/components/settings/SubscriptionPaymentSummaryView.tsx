@@ -4,6 +4,7 @@ import { useI18nConstants } from "@/hooks/useT";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import type { PartnerDiscountState } from "@/types/partner-referral";
 import { SettingsSubpageHeader } from "@/components/settings/SettingsSubpageHeader";
 import { SettingsModalDialog } from "@/components/settings/SettingsModalDialog";
 import { SubscriptionPaymentFees } from "@/components/settings/SubscriptionPaymentFees";
@@ -48,6 +49,7 @@ import {
 import {
   PARTNER_CHECKOUT_CODE,
   partnerYearlyPct,
+  friendWelcomePct,
 } from "@/lib/partner-discount";
 import { fetchProfile } from "@/lib/services/profile";
 import {
@@ -86,6 +88,10 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
     SUBSCRIPTION_AUTO_PAY_DEFAULT_ENABLED
   );
   const [relatedProfileId, setRelatedProfileId] = useState<number | null>(null);
+  /** Discount captured once at load; the auth-store copy changes identity on
+   *  every profile refresh and used to re-run checkout (referral flicker). */
+  const [checkoutDiscount, setCheckoutDiscount] =
+    useState<PartnerDiscountState | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -152,9 +158,24 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
           const token = useAuthStore.getState().token;
           if (token) useAuthStore.getState().setAuth(profile, token);
         }
-        const discount = profile?.partnerDiscount ?? user?.partnerDiscount;
+        const discount =
+          profile?.partnerDiscount ??
+          useAuthStore.getState().user?.partnerDiscount ??
+          null;
+        setCheckoutDiscount(discount);
         setPlan(fetched);
-        const partnerPct = partnerYearlyPct(discount, fetched.planId);
+        // Friend referral welcome (first month cheaper) behaves like a partner
+        // discount: one-time payment, auto-applied, shown as REFERRAL.
+        const welcomePct = friendWelcomePct(
+          discount,
+          fetched.planId,
+          fetched.localPlanPrice,
+          targetCurrency,
+          targetRelated
+        );
+        if (welcomePct > 0) setAutoPayEnabled(false);
+        const partnerPct =
+          partnerYearlyPct(discount, fetched.planId) || welcomePct;
         setTotals(totalsFromPlan(fetched, targetCurrency, partnerPct));
         if (partnerPct > 0) {
           setPromoApplied(true);
@@ -171,7 +192,8 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [P.invalidCheckout, P.loadFailed, user?.partnerDiscount]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once per visit
+  }, [P.invalidCheckout, P.loadFailed]);
 
   const symbol = currency === "INR" ? "\u20b9" : "$";
   const isInr = currency === "INR";
@@ -180,7 +202,15 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
 
   useEffect(() => {
     if (!plan) return;
-    const partnerPct = partnerYearlyPct(user?.partnerDiscount, plan.planId);
+    const partnerPct =
+      partnerYearlyPct(checkoutDiscount, plan.planId) ||
+      friendWelcomePct(
+        checkoutDiscount,
+        plan.planId,
+        plan.localPlanPrice,
+        currency,
+        relatedProfileId
+      );
     // Only monthly auto-pay checkout clears coupons; yearly keeps partner %.
     if (autoPayEnabled && autoPayEligible) {
       setTotals(totalsFromPlan(plan, currency));
@@ -196,7 +226,14 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
       setAppliedPromoCode(PARTNER_CHECKOUT_CODE);
       setPromo(PARTNER_CHECKOUT_CODE);
     }
-  }, [autoPayEnabled, autoPayEligible, plan, currency, user?.partnerDiscount]);
+  }, [
+    autoPayEnabled,
+    autoPayEligible,
+    plan,
+    currency,
+    checkoutDiscount,
+    relatedProfileId,
+  ]);
 
   const showPromo =
     (plan != null && isSubscriptionCouponAllowed(plan.planId, autoPayEnabled)) ||

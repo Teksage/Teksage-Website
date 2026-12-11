@@ -48,6 +48,9 @@ function HoverRowChip({
     statusInactive: string;
   };
 }) {
+  if (row.kind === "text" && row.text) {
+    return <span className={L.chipPct}>{row.text}</span>;
+  }
   if (row.kind === "pct" && row.pct != null) {
     const pct = formatPartnerPctOff(row.pct, pctTemplate);
     return pct ? <span className={L.chipPct}>{pct}</span> : null;
@@ -88,6 +91,8 @@ export function HomeReferralTopBarPill({
         used: copy.statusUsed,
         expired: copy.statusExpired,
         inactive: copy.statusInactive,
+        welcomeLabel: copy.welcomeLabel,
+        welcomeOff: copy.welcomeOff,
       })
     : [];
 

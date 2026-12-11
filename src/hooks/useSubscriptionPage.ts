@@ -19,6 +19,9 @@ import {
   fetchPremiumPlans,
 } from "@/lib/services/settings-subscription";
 import type { SubscriptionPlan } from "@/types/settings";
+import type { PartnerDiscountState } from "@/types/partner-referral";
+import { fetchPartnerMyDiscount } from "@/lib/services/partner-discount-api";
+import { friendWelcomePct } from "@/lib/partner-discount";
 
 function planPrice(plan: SubscriptionPlan, currency: "INR" | "USD"): number {
   return currency === "INR" ? plan.localPlanPrice : plan.foreignPlanPrice;
@@ -79,6 +82,36 @@ export function useSubscriptionPage(
   const [isAutoPayActive, setIsAutoPayActive] = useState(false);
   const [nextBillingDate, setNextBillingDate] = useState<string | undefined>();
   const [activatingPremium, setActivatingPremium] = useState(false);
+  const [discount, setDiscount] = useState<PartnerDiscountState | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPartnerMyDiscount()
+      .then((d) => {
+        if (!cancelled) setDiscount(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /** Friend-referral first-month price (e.g. ₹99 → ₹49) for display only. */
+  const welcomePrice = useCallback(
+    (p: SubscriptionPlan): number | null => {
+      const base = planPrice(p, currency);
+      const pct = friendWelcomePct(
+        discount,
+        p.planId,
+        base,
+        currency,
+        relatedProfileId
+      );
+      if (pct <= 0) return null;
+      return Math.max(0, Math.round(base * (1 - pct / 100)));
+    },
+    [discount, currency, relatedProfileId]
+  );
 
   const loadSettings = useCallback(async () => {
     const [settingsResult, catalogResult] = await Promise.allSettled([
@@ -267,8 +300,11 @@ export function useSubscriptionPage(
     showUpgradeBtn,
     loading,
     error,
-    planPrice: (p: SubscriptionPlan) => planPrice(p, currency),
-    planOriginalPrice: (p: SubscriptionPlan) => planOriginalPrice(p, currency),
+    planPrice: (p: SubscriptionPlan) => welcomePrice(p) ?? planPrice(p, currency),
+    planOriginalPrice: (p: SubscriptionPlan) =>
+      welcomePrice(p) != null
+        ? planPrice(p, currency)
+        : planOriginalPrice(p, currency),
     isAutoPayActive,
     nextBillingDate,
     cancelAutoPay,

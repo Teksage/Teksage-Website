@@ -13,6 +13,45 @@ export function partnerConsultPct(
   return Math.max(0, Number(discount.consultPct) || 0);
 }
 
+/**
+ * Consultation % actually applied for this fee: friend rewards are capped in
+ * rupees (and 30-minute sessions only), partner % is not.
+ */
+export function partnerConsultPctForFee(
+  discount: PartnerDiscountState | null | undefined,
+  fee: number,
+  currency: string,
+  durationMinutes?: number
+): number {
+  const pct = partnerConsultPct(discount);
+  if (pct <= 0 || discount?.source !== "friend") return pct;
+  if (
+    durationMinutes != null &&
+    Number.isFinite(durationMinutes) &&
+    durationMinutes !== 30
+  )
+    return 0;
+  const cap = currency === "INR" ? discount.consultCapInr ?? 0 : 0;
+  if (cap > 0 && fee > 0) return Math.min(pct, (cap / fee) * 100);
+  return pct;
+}
+
+/** Friend welcome: % off the monthly plan that makes the first month cheaper. */
+export function friendWelcomePct(
+  discount: PartnerDiscountState | null | undefined,
+  planId: number,
+  planPrice: number,
+  currency: string,
+  relatedProfileId?: number | null
+): number {
+  if (!discount || discount.welcomeStatus !== "active") return 0;
+  if (currency !== "INR" || (relatedProfileId ?? 0) > 0) return 0;
+  if (discount.welcomePlanId == null || discount.welcomePlanId !== planId) return 0;
+  const cap = discount.welcomeCapInr ?? 0;
+  if (cap <= 0 || planPrice <= 0) return 0;
+  return Math.min(100, (cap / planPrice) * 100);
+}
+
 /** Active yearly (plan 3) partner % for checkout auto-apply. */
 export function partnerYearlyPct(
   discount?: PartnerDiscountState | null,

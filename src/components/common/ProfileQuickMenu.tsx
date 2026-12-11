@@ -25,7 +25,9 @@ export function ProfileQuickMenu({
   const memberActive = useIsMemberActive();
   const links = memberActive
     ? PROFILE_QUICK_MENU_LINKS.filter(
-        (item) => item.href !== ROUTES.whatsappUpdates,
+        (item) =>
+          item.href !== ROUTES.whatsappUpdates &&
+          item.href !== `${ROUTES.settings}/refer-earn`,
       )
     : PROFILE_QUICK_MENU_LINKS;
   const [open, setOpen] = useState(false);

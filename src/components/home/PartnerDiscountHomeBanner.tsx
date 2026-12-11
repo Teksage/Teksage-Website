@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsMemberActive } from "@/components/family/PrimaryOnlyGuard";
 import { useI18nConstants } from "@/hooks/useT";
 import { useLivePartnerDiscount } from "@/hooks/useLivePartnerDiscount";
 import { usePartnerDiscountCountdown } from "@/hooks/usePartnerDiscountCountdown";
@@ -65,6 +66,9 @@ function BannerRowChip({
     statusInactive: string;
   };
 }) {
+  if (row.kind === "text" && row.text) {
+    return <span className={L.chipPct}>{row.text}</span>;
+  }
   if (row.kind === "pct" && row.pct != null) {
     const pct = formatPartnerPctOff(row.pct, pctTemplate);
     return pct ? <span className={L.chipPct}>{pct}</span> : null;
@@ -115,8 +119,10 @@ export function PartnerDiscountHomeBanner({
 }: PartnerDiscountHomeBannerProps) {
   const copy = useI18nConstants(PARTNER_REFERRAL_UI);
   const discount = useLivePartnerDiscount(initialDiscount);
+  // Referral rewards belong to the account holder.
+  const memberActive = useIsMemberActive();
 
-  if (!discount?.hasDiscount) return null;
+  if (memberActive || !discount?.hasDiscount) return null;
 
   const rows = partnerBannerRows(discount, {
     subscriptionLabel: copy.subscriptionLabel,
@@ -124,6 +130,8 @@ export function PartnerDiscountHomeBanner({
     used: copy.statusUsed,
     expired: copy.statusExpired,
     inactive: copy.statusInactive,
+    welcomeLabel: copy.welcomeLabel,
+    welcomeOff: copy.welcomeOff,
   });
   if (!rows.length) return null;
 

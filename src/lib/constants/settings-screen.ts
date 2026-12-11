@@ -84,6 +84,13 @@ export const SETTINGS_PRIMARY_LINKS: readonly SettingsPrimaryLink[] = [
     gateLogin: true,
   },
   {
+    id: "refer-earn",
+    label: "Refer & Earn",
+    href: `${ROUTES.settings}/refer-earn`,
+    iconKey: "rating",
+    gateLogin: true,
+  },
+  {
     id: "subscriptions",
     label: "Subscriptions",
     href: ROUTES.settingsSubscriptions,
@@ -133,6 +140,7 @@ export const SETTINGS_MENU_SECTIONS = [
       "push-notifications",
       "whatsapp-updates",
       "family",
+      "refer-earn",
       "subscriptions",
     ] as const,
   },
@@ -160,6 +168,7 @@ export const SETTINGS_SECTION_SLUGS = [
   "faq",
   "support",
   "delete-account",
+  "refer-earn",
 ] as const;
 
 export type SettingsSectionSlug = (typeof SETTINGS_SECTION_SLUGS)[number];
@@ -175,4 +184,5 @@ export const SETTINGS_SECTION_TITLE: Record<SettingsSectionSlug, string> = {
   faq: "FAQs",
   support: "Support",
   "delete-account": "Delete Account",
+  "refer-earn": "Refer & Earn",
 };
