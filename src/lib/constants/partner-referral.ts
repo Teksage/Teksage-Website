@@ -34,6 +34,8 @@ export const PARTNER_REFERRAL_UI = {
   statusUsed: "Used",
   statusExpired: "Expired",
   statusInactive: "Referral is inactive",
+  welcomeLabel: "First month",
+  welcomeOff: "₹{amount} off",
 } as const;
 
 export const PARTNER_REFERRAL_LAYOUT = {

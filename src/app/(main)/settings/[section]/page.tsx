@@ -3,6 +3,9 @@
 import { notFound, useParams, useRouter } from "next/navigation";
 import { MainTabViewportBackdrop } from "@/components/common/MainTabViewportBackdrop";
 import { SettingsDeleteAccountView } from "@/components/settings/SettingsDeleteAccountView";
+import { SettingsFamilyView } from "@/components/settings/SettingsFamilyView";
+import { SettingsReferEarnView } from "@/components/settings/SettingsReferEarnView";
+import { PrimaryOnlyGuard } from "@/components/family/PrimaryOnlyGuard";
 import { SettingsFaqView } from "@/components/settings/SettingsFaqView";
 import { SettingsLanguageView } from "@/components/settings/SettingsLanguageView";
 import { SettingsLegalView } from "@/components/settings/SettingsLegalView";
@@ -37,11 +40,13 @@ function isSectionSlug(s: string): s is SettingsSectionSlug {
 const MINT_SECTIONS = new Set<SettingsSectionSlug>([
   "push-notifications",
   "language",
+  "family",
   "faq",
   "support",
   "terms",
   "privacy",
   "delete-account",
+  "refer-earn",
 ]);
 
 export default function SettingsSectionPage() {
@@ -66,6 +71,12 @@ export default function SettingsSectionPage() {
         return <SettingsLanguageView />;
       case "push-notifications":
         return <SettingsPushNotificationsView />;
+      case "family":
+        return (
+          <PrimaryOnlyGuard>
+            <SettingsFamilyView />
+          </PrimaryOnlyGuard>
+        );
       case "subscriptions":
         return <SettingsSubscriptionsView onBack={() => router.back()} />;
       case "terms":
@@ -82,8 +93,18 @@ export default function SettingsSectionPage() {
             blocks={PRIVACY_LEGAL_BLOCKS}
           />
         );
+      case "refer-earn":
+        return (
+          <PrimaryOnlyGuard>
+            <SettingsReferEarnView />
+          </PrimaryOnlyGuard>
+        );
       case "delete-account":
-        return <SettingsDeleteAccountView />;
+        return (
+          <PrimaryOnlyGuard>
+            <SettingsDeleteAccountView />
+          </PrimaryOnlyGuard>
+        );
       default:
         return null;
     }

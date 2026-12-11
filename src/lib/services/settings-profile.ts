@@ -21,6 +21,7 @@ type RawProfileBundle = {
   user_notify?: RawNotify | null;
   subscription?: Record<string, unknown> | null;
   plan_details?: Record<string, unknown> | null;
+  primary_has_premium?: boolean;
 };
 
 function mapNotify(raw?: RawNotify | null): NotificationPrefs | null {
@@ -74,16 +75,18 @@ function resolveIsPremium(
   subscription: UserSubscriptionSnapshot | null,
   planDetails: PlanDetailsSnapshot | null
 ): boolean {
-  if (!subscription || !planDetails) return false;
+  if (!subscription) return false;
   const status = (subscription.planStatus ?? "").toLowerCase().trim();
-  if (status === "active") return true;
   if (status === "expired" || status === "upgraded") return false;
   if (subscription.subscriptionEndDate) {
     const end = new Date(subscription.subscriptionEndDate);
     end.setHours(23, 59, 59, 999);
-    return end.getTime() >= Date.now();
+    if (end.getTime() < Date.now()) return false;
   }
-  return true;
+  // Active paid plan — planDetails helps confirm catalog row but is not required.
+  if (status === "active") return true;
+  if (planDetails) return true;
+  return Boolean(subscription.planId);
 }
 
 function bundleFromRaw(raw: RawProfileBundle): ProfileSettingsPayload {
@@ -95,6 +98,10 @@ function bundleFromRaw(raw: RawProfileBundle): ProfileSettingsPayload {
     subscription,
     planDetails,
     isPremium,
+    primaryHasPremium:
+      raw.primary_has_premium != null
+        ? Boolean(raw.primary_has_premium)
+        : isPremium,
   };
 }
 

@@ -28,7 +28,7 @@ export function ChatSubscribeStrip({ message, onPlansClick, className }: ChatSub
       <button
         type="button"
         onClick={onPlansClick}
-        className="mt-3 rounded-full bg-[var(--color-brand-primary)] px-8 py-2.5 text-base font-semibold text-white"
+        className="mt-3 w-full max-w-md rounded-full bg-white px-8 py-3.5 text-lg font-semibold text-[var(--color-brand-primary)]"
       >
         {CS.plansCta}
       </button>

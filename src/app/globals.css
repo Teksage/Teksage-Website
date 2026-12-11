@@ -48,6 +48,7 @@
 
   /* Teksage brand tokens — mirrors Flutter colorConstant.dart */
   --color-brand-primary: #10B100;
+  --color-brand-green: var(--color-brand-primary);
   --color-brand-ios: #1081DD;
   --color-brand-bg: #F1F1F1;
   --color-brand-error: #E60000;

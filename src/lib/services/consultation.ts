@@ -137,6 +137,8 @@ export async function bookConsultation(body: {
   payment_amount: number;
   currency: string;
   coupon_id?: number | null;
+  invite_email?: string | null;
+  related_profile_id?: number | null;
 }): Promise<ConsultationRazorpayOrder> {
   const { data } = await http.post<{ event?: ConsultationRazorpayOrder }>(
     API_ENDPOINTS.astrologerBook,

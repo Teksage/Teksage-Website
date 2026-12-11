@@ -1,22 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useActiveCustomerId } from "@/hooks/useActiveCustomerId";
 import { fetchProfileSettings } from "@/lib/services/settings-profile";
 
 type PremiumAccessState = {
   isPremium: boolean;
+  primaryHasPremium: boolean;
   planStatus: string;
   loading: boolean;
 };
 
 const INITIAL: PremiumAccessState = {
   isPremium: false,
+  primaryHasPremium: false,
   planStatus: "",
   loading: true,
 };
 
-/** Premium + active subscription — mirrors Flutter `getUserPremium` + `planStatus`. */
+/** Active-chip Premium + primary account Premium (family create gates). */
 export function usePremiumAccess() {
+  const activeCustomerId = useActiveCustomerId();
   const [state, setState] = useState<PremiumAccessState>(INITIAL);
 
   const reload = useCallback(async () => {
@@ -24,13 +28,14 @@ export function usePremiumAccess() {
       const settings = await fetchProfileSettings();
       setState({
         isPremium: settings.isPremium,
+        primaryHasPremium: settings.primaryHasPremium,
         planStatus: settings.subscription?.planStatus ?? "",
         loading: false,
       });
     } catch {
       setState((prev) => ({ ...prev, loading: false }));
     }
-  }, []);
+  }, [activeCustomerId]);
 
   useEffect(() => {
     void reload();
@@ -39,11 +44,13 @@ export function usePremiumAccess() {
   const normalizedStatus = state.planStatus.trim().toLowerCase();
   const isExpired = normalizedStatus === "expired";
   const hasPremiumAccess = state.isPremium && !isExpired;
+  const accountHasPremium = state.primaryHasPremium;
 
   return {
     ...state,
     isExpired,
     hasPremiumAccess,
+    accountHasPremium,
     reload,
   };
 }

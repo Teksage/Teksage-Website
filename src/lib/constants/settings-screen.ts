@@ -77,6 +77,20 @@ export const SETTINGS_PRIMARY_LINKS: readonly SettingsPrimaryLink[] = [
     iconKey: "language",
   },
   {
+    id: "family",
+    label: "Family members",
+    href: `${ROUTES.settings}/family`,
+    iconKey: "profile",
+    gateLogin: true,
+  },
+  {
+    id: "refer-earn",
+    label: "Refer & Earn",
+    href: `${ROUTES.settings}/refer-earn`,
+    iconKey: "rating",
+    gateLogin: true,
+  },
+  {
     id: "subscriptions",
     label: "Subscriptions",
     href: ROUTES.settingsSubscriptions,
@@ -125,6 +139,8 @@ export const SETTINGS_MENU_SECTIONS = [
       "profile",
       "push-notifications",
       "whatsapp-updates",
+      "family",
+      "refer-earn",
       "subscriptions",
     ] as const,
   },
@@ -146,11 +162,13 @@ export const SETTINGS_SECTION_SLUGS = [
   "push-notifications",
   "language",
   "subscriptions",
+  "family",
   "terms",
   "privacy",
   "faq",
   "support",
   "delete-account",
+  "refer-earn",
 ] as const;
 
 export type SettingsSectionSlug = (typeof SETTINGS_SECTION_SLUGS)[number];
@@ -160,9 +178,11 @@ export const SETTINGS_SECTION_TITLE: Record<SettingsSectionSlug, string> = {
   "push-notifications": "Push Notifications",
   language: "Language",
   subscriptions: "Subscriptions",
+  family: "Family members",
   terms: "Terms & Conditions",
   privacy: "Privacy Policy",
   faq: "FAQs",
   support: "Support",
   "delete-account": "Delete Account",
+  "refer-earn": "Refer & Earn",
 };

@@ -1,6 +1,7 @@
 "use client";
 
 import { MainTabViewportBackdrop } from "@/components/common/MainTabViewportBackdrop";
+import { PrimaryOnlyGuard } from "@/components/family/PrimaryOnlyGuard";
 import { WhatsAppUpdatesPageContent } from "@/components/whatsapp-updates/WhatsAppUpdatesPageContent";
 import { MAIN_TAB_VIEWPORT_BACKDROP, PAGE_SHELL } from "@/lib/constants";
 import { WHATSAPP_UPDATES_UI } from "@/lib/constants/whatsapp-updates";
@@ -12,7 +13,9 @@ export default function WhatsAppUpdatesPage() {
       <MainTabViewportBackdrop
         className={MAIN_TAB_VIEWPORT_BACKDROP.settings}
       />
-      <WhatsAppUpdatesPageContent />
+      <PrimaryOnlyGuard>
+        <WhatsAppUpdatesPageContent />
+      </PrimaryOnlyGuard>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export const CHAT_SCREEN = {
   speakLabel: "Speak",
   sendAria: "Send message",
   backAria: "Go back",
-  plansCta: "Plans",
+  plansCta: "Subscribe Now",
   sendLabel: "Send",
   bootError: "Could not start chat. Please try again.",
   wsConnectError: "Could not connect to chat. Check your network and try again.",
@@ -137,6 +137,9 @@ export const CHAT_RESPONSE_TIMEOUT_MS = 30_000;
 export const CHAT_WS_CONNECT_TIMEOUT_MS = 15_000;
 
 export const CHAT_WS_END_MARKER = "[END]";
+
+/** Query param the backend reads to scope chat to the active family profile. */
+export const CHAT_WS_CUSTOMER_ID_PARAM = "customer_id";
 
 /** Backend `chat.py` closes with these when customer horoscope is missing (no reconnect). */
 export const CHAT_WS_FATAL_PROFILE_CLOSE_CODES = [4000, 4001] as const;

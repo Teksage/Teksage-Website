@@ -1,6 +1,7 @@
 "use client";
 
 import { useDashboard } from "@/hooks/useDashboard";
+import { useActiveProfileDisplay } from "@/hooks/useActiveProfileDisplay";
 import { formatHomeDashboardDate } from "@/lib/utils";
 import { ConsultationBanner } from "@/components/home/ConsultationBanner";
 import { PartnerDiscountHomeBanner } from "@/components/home/PartnerDiscountHomeBanner";
@@ -28,9 +29,10 @@ export default function HomePage() {
     hasExistingMatch,
   } = useDashboard();
   const { t, locale } = useAppLanguage();
+  const active = useActiveProfileDisplay();
 
-  const greeting = user?.name
-    ? t("Hi (name)!").replace("(name)", user.name)
+  const greeting = active.displayName
+    ? t("Hi (name)!").replace("(name)", active.displayName)
     : t("Good day");
   const isAstrologer = isAstrologerHomeSession(user ?? undefined);
 

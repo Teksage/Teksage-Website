@@ -5,6 +5,7 @@ import { useI18nConstants } from "@/hooks/useT";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useAuthNavigation } from "@/hooks/useAuthNavigation";
+import { usePremiumAccess } from "@/hooks/usePremiumAccess";
 import { useAuthStore } from "@/store/auth.store";
 import { DesktopNavAiChatCard } from "@/components/common/DesktopNavAiChatCard";
 import { DesktopSidebarCollapseToggle } from "@/components/common/DesktopSidebarCollapseToggle";
@@ -45,10 +46,12 @@ export function DesktopMainNav({ className }: DesktopMainNavProps) {
   const { guardNavigation } = useAuthNavigation();
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { hasPremiumAccess, loading: premiumLoading } = usePremiumAccess();
   const collapsed = useDesktopSidebarStore((s) => s.collapsed);
   const hydrate = useDesktopSidebarStore((s) => s.hydrate);
   const isAstrologer = isAstrologerHomeSession(user ?? undefined);
-  const showPremiumUpsell = isAuthenticated && !user?.isPremium;
+  const showPremiumUpsell =
+    isAuthenticated && !premiumLoading && !hasPremiumAccess;
   const consultSidebarLink = isAstrologer
     ? DESKTOP_SIDEBAR_ASTROLOGER_PORTAL_LINK
     : DESKTOP_SIDEBAR_BOOK_LINK;

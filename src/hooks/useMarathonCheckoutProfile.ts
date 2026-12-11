@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18nConstants, useT } from "@/hooks/useT";
 import { bcp47FromAppLocale } from "@/lib/i18n/locale";
 import { marathonBornLine } from "@/lib/marathon-display";
@@ -49,6 +49,8 @@ export function useMarathonCheckoutProfile(
   const [queryError, setQueryError] = useState("");
   const [languageError, setLanguageError] = useState("");
   const [relationshipError, setRelationshipError] = useState("");
+  /** Blocks a second click while the first save is still in flight. */
+  const savingRef = useRef(false);
 
   useEffect(() => {
     void Promise.all([fetchProfile(), fetchRelatedProfiles()])
@@ -121,6 +123,16 @@ export function useMarathonCheckoutProfile(
   const showBirth = true;
 
   async function save() {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    try {
+      await saveOnce();
+    } finally {
+      savingRef.current = false;
+    }
+  }
+
+  async function saveOnce() {
     setError("");
     setQueryError("");
     setLanguageError("");
@@ -167,7 +179,14 @@ export function useMarathonCheckoutProfile(
     const body = birthDraftToInput(draft, relationship.trim());
     let relatedProfileId = selectedId;
     if (selectedId == null) {
-      relatedProfileId = (await createRelatedProfile(body)).id;
+      const created = await createRelatedProfile(body);
+      relatedProfileId = created.id;
+      // Remember the new person so a retry (e.g. after closing payment)
+      // reuses it instead of creating another copy.
+      setPeople((prev) => (prev.some((p) => p.id === created.id) ? prev : [created, ...prev]));
+      setSelectedId(created.id);
+      setAdding(false);
+      setBaseline(birthDraftFingerprint(draft, relationship.trim()));
     } else if (birthDraftFingerprint(draft, relationship.trim()) !== baseline) {
       await updateRelatedProfile(selectedId, body);
     }

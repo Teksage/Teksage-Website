@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Yearly2027PromoBanner } from "@/components/home/Yearly2027PromoBanner";
 import { Yearly2027PromoSheet } from "@/components/home/Yearly2027PromoSheet";
+import { useActiveCustomerId } from "@/hooks/useActiveCustomerId";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useYearly2027Promo } from "@/hooks/useYearly2027Promo";
 import { ROUTES } from "@/lib/constants/routes";
@@ -24,6 +25,7 @@ export function Yearly2027PromoPrompt({
 }: Yearly2027PromoPromptProps) {
   const pathname = usePathname();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const activeCustomerId = useActiveCustomerId();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const isHome =
     pathname === ROUTES.home || pathname.startsWith(`${ROUTES.home}/`);
@@ -54,7 +56,10 @@ export function Yearly2027PromoPrompt({
   if (surface === "chat") {
     if (!status.showBanner) return null;
     return (
-      <div className={cn("relative z-20 shrink-0 px-2.5 pb-0.5 pt-1 sm:px-3", className)}>
+      <div
+        key={activeCustomerId}
+        className={cn("relative z-20 shrink-0 px-2.5 pb-0.5 pt-1 sm:px-3", className)}
+      >
         <Yearly2027PromoBanner
           scores={status.scores}
           isPremium={status.isPremium}
@@ -69,6 +74,7 @@ export function Yearly2027PromoPrompt({
 
   return (
     <Yearly2027PromoSheet
+      key={activeCustomerId}
       open={status.showSheet}
       scores={status.scores}
       isPremium={status.isPremium}

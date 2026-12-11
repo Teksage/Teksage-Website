@@ -143,10 +143,12 @@ export interface ConsultationCheckoutDetailsPanelProps {
     rasi: string;
     nakshatram: string;
   };
+  inviteEmailSlot?: ReactNode;
   onToggleFocus: (category: string) => void;
   onQuestionChange: (value: string) => void;
   onChangeAstrologer: () => void;
   onReschedule: () => void;
+
 }
 
 export interface ConsultationCheckoutPaymentPanelProps {

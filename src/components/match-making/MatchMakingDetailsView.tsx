@@ -17,37 +17,46 @@ import { downloadMatchMakingPdf } from "@/lib/services/match-making";
 import { http } from "@/lib/services/http";
 import { API_ENDPOINTS } from "@/lib/constants/api";
 import { parseCompatibilityGet } from "@/lib/prediction-api-parse";
-import { useAuthStore } from "@/store/auth.store";
+import { useActiveCustomerId } from "@/hooks/useActiveCustomerId";
+import { useHydratedLoggedIn } from "@/hooks/useHydratedLoggedIn";
 import type { MatchMakingExisting } from "@/types/match-making";
 
 export function MatchMakingDetailsView() {
   const MM = useI18nConstants(MATCH_MAKING_SCREEN);
   const router = useRouter();
-  const { isAuthenticated } = useAuthStore();
+  const { ready: authReady, loggedIn } = useHydratedLoggedIn();
+  const activeCustomerId = useActiveCustomerId();
   const [existing, setExisting] = useState<MatchMakingExisting | null>(null);
   const [loading, setLoading] = useState(true);
   const [pdfBusy, setPdfBusy] = useState(false);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
-    let c = false;
+    if (!authReady) return;
+    if (!loggedIn) {
+      setExisting(null);
+      setLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setLoading(true);
+    setExisting(null);
     http
       .get(API_ENDPOINTS.matchMakingCompatibility)
       .then(({ data }) => {
-        if (c) return;
+        if (cancelled) return;
         const { existing: ex } = parseCompatibilityGet(data);
         setExisting(ex && ex.matchMakingId ? ex : null);
       })
       .catch(() => {
-        if (!c) setExisting(null);
+        if (!cancelled) setExisting(null);
       })
       .finally(() => {
-        if (!c) setLoading(false);
+        if (!cancelled) setLoading(false);
       });
     return () => {
-      c = true;
+      cancelled = true;
     };
-  }, [isAuthenticated]);
+  }, [authReady, loggedIn, activeCustomerId]);
 
   function handleDownloadPdf() {
     if (!existing?.matchMakingId) return;
@@ -60,7 +69,17 @@ export function MatchMakingDetailsView() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!authReady || (loggedIn && loading && !existing)) {
+    return (
+      <div className={cn(PAGE_SHELL.column, PAGE_SHELL.root, PAGE_SHELL.flutterFullBleed)}>
+        <MatchMakingShell className="min-h-dvh">
+          <LoadingOverlay open />
+        </MatchMakingShell>
+      </div>
+    );
+  }
+
+  if (!loggedIn) {
     return (
       <div className={cn(PAGE_SHELL.column, PAGE_SHELL.root, PAGE_SHELL.flutterFullBleed)}>
         <MatchMakingShell className="flex min-h-dvh flex-col items-center justify-center px-5">

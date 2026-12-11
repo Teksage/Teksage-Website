@@ -35,6 +35,11 @@ export const PROFILE_QUICK_MENU_LINKS = [
     icon: SETTINGS_ASSETS.subscription,
   },
   {
+    href: `${ROUTES.settings}/refer-earn`,
+    labelKey: "profileMenuReferEarn" as const,
+    icon: SETTINGS_ASSETS.rating,
+  },
+  {
     href: ROUTES.whatsappUpdates,
     labelKey: "profileMenuWhatsApp" as const,
     icon: SETTINGS_ASSETS.whatsapp,

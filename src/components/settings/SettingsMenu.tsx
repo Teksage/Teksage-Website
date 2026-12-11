@@ -18,6 +18,10 @@ import {
 import { useAppLanguage } from "@/contexts/AppLanguageProvider";
 import { useLoginPrompt } from "@/contexts/LoginPromptContext";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsMemberActive } from "@/components/family/PrimaryOnlyGuard";
+import { PRIMARY_ONLY_SETTINGS_LINK_IDS } from "@/lib/constants/family-ui";
+
+const PRIMARY_ONLY_IDS = new Set<string>(PRIMARY_ONLY_SETTINGS_LINK_IDS);
 
 function linkById(id: string): SettingsPrimaryLink | undefined {
   return SETTINGS_PRIMARY_LINKS.find((item) => item.id === id);
@@ -31,6 +35,7 @@ export function SettingsMenu() {
   const { isAuthenticated, logout } = useAuth();
   const [rateOpen, setRateOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const memberActive = useIsMemberActive();
 
   const linksById = useMemo(() => {
     const map = new Map<string, SettingsPrimaryLink>();
@@ -87,6 +92,7 @@ export function SettingsMenu() {
             </div>
             <div className={SETTINGS_LAYOUT.sectionBody}>
               {section.linkIds.map((id) => {
+                if (memberActive && PRIMARY_ONLY_IDS.has(id)) return null;
                 const item = linksById.get(id) ?? linkById(id);
                 return item ? renderLink(item) : null;
               })}
@@ -107,11 +113,13 @@ export function SettingsMenu() {
               {t(SS.sectionDanger)}
             </h2>
             <div className={SETTINGS_LAYOUT.dangerBody}>
-              <SettingsRow
-                label={t(SS.deleteAccountLabel)}
-                iconSrc={SETTINGS_ASSETS.deleteAccount}
-                href={`${ROUTES.settings}/delete-account`}
-              />
+              {memberActive ? null : (
+                <SettingsRow
+                  label={t(SS.deleteAccountLabel)}
+                  iconSrc={SETTINGS_ASSETS.deleteAccount}
+                  href={`${ROUTES.settings}/delete-account`}
+                />
+              )}
               <SettingsRow
                 label={t(SS.logoutLabel)}
                 iconSrc={SETTINGS_ASSETS.logout}

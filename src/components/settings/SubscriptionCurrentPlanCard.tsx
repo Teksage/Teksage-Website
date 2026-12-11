@@ -9,6 +9,7 @@ import { currentPlanTenureLine } from "@/lib/subscription-plan-label";
 import { cn } from "@/lib/utils";
 
 type SubscriptionCurrentPlanCardProps = {
+  title?: string;
   symbol: string;
   price: number;
   tenureValue: number;
@@ -18,6 +19,7 @@ type SubscriptionCurrentPlanCardProps = {
 };
 
 export function SubscriptionCurrentPlanCard({
+  title,
   symbol,
   price,
   tenureValue,
@@ -43,7 +45,7 @@ export function SubscriptionCurrentPlanCard({
             className="h-auto w-[4.5rem]"
           />
           <p className="mt-[18px] whitespace-pre-line text-lg font-semibold leading-snug text-white">
-            {SUB.currentPlan}
+            {title?.trim() || SUB.currentPlan}
           </p>
         </div>
         <div className={SETTINGS_UI.subscriptionPlanPriceBox}>
