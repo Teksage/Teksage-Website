@@ -16,7 +16,10 @@ import {
 } from "@/lib/constants/family-ui";
 import { SETTINGS_ASSETS } from "@/lib/constants/assets";
 import { Button } from "@/components/ui/button";
-import { showErrorAppSnackBar } from "@/lib/app-snackbar";
+import {
+  showErrorAppSnackBar,
+  showSuccessAppSnackBar,
+} from "@/lib/app-snackbar";
 import { getAxiosErrorDetail } from "@/lib/axios-error-detail";
 import { cn } from "@/lib/utils";
 import type { FamilyMember } from "@/types/family";
@@ -39,6 +42,7 @@ export function SettingsFamilyView() {
     try {
       await removeMember(removing.id);
       setRemoving(null);
+      showSuccessAppSnackBar(copy.memberRemoved);
       await refresh();
     } catch (err) {
       showErrorAppSnackBar(getAxiosErrorDetail(err) || copy.actionFailed);

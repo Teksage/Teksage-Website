@@ -105,7 +105,7 @@ export function FamilyAddMemberForm({
     try {
       if (member) await editMember(member.id, payload);
       else await addMember(payload);
-      showSuccessAppSnackBar(isEdit ? copy.editMember : copy.addMember);
+      showSuccessAppSnackBar(isEdit ? copy.memberUpdated : copy.memberAdded);
       onSaved();
     } catch (err) {
       showErrorAppSnackBar(
