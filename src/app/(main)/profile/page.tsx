@@ -9,6 +9,8 @@ import { ProfilePageHeader } from "@/components/settings/ProfilePageHeader";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
 import { EmptyState } from "@/components/common/EmptyState";
 import { useProfile } from "@/hooks/useProfile";
+import { useIsMemberActive } from "@/components/family/PrimaryOnlyGuard";
+import { MemberSelfProfile } from "@/components/family/MemberSelfProfile";
 import { useRouter } from "next/navigation";
 import {
   MAIN_TAB_VIEWPORT_BACKDROP,
@@ -27,17 +29,19 @@ export default function ProfilePage() {
   const { user, isLoading, isSaving, error, saveProfile, refetchProfile } =
     useProfile();
   const [isEditing, setIsEditing] = useState(false);
+  const memberActive = useIsMemberActive();
 
   useEffect(() => {
+    if (memberActive) return;
     if (user?.isProfileUpdated === false) {
       setIsEditing(true);
     }
-  }, [user?.isProfileUpdated]);
+  }, [user?.isProfileUpdated, memberActive]);
 
   const goBack = () => router.push(ROUTES.settings);
 
   const editAction =
-    user && !isEditing && user.isProfileUpdated !== false ? (
+    !memberActive && user && !isEditing && user.isProfileUpdated !== false ? (
       <button
         type="button"
         onClick={() => setIsEditing(true)}
@@ -83,6 +87,11 @@ export default function ProfilePage() {
           action={editAction}
         />
 
+        {memberActive ? (
+          <main className={PROFILE_LAYOUT.main}>
+            <MemberSelfProfile />
+          </main>
+        ) : (
         <main className={PROFILE_LAYOUT.main}>
           {error ? (
             <p className={PROFILE_LAYOUT.errorBanner}>{error}</p>
@@ -100,6 +109,7 @@ export default function ProfilePage() {
             />
           ) : null}
         </main>
+        )}
       </div>
       <LoadingOverlay open={isLoading} />
     </div>

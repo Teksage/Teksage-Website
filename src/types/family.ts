@@ -9,6 +9,8 @@ export type FamilyMember = {
   date_of_birth: string | null;
   time_of_birth: string | null;
   place_of_birth: string | null;
+  rashi?: string | null;
+  nakshatra?: string | null;
   is_family_member?: boolean;
   family_status?: string | null;
   birth_edit_count?: number;

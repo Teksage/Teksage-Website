@@ -184,15 +184,18 @@ export function FamilyProfileChips({ className }: FamilyProfileChipsProps) {
             })}
           </div>
 
-          <div className={UI.footer}>
-            <Link
-              href={`${ROUTES.settings}/family`}
-              className={UI.footerLink}
-              onClick={() => setOpen(false)}
-            >
-              {copy.manageFamily}
-            </Link>
-          </div>
+          {/* Only the account holder manages family members. */}
+          {isFamilyActive ? null : (
+            <div className={UI.footer}>
+              <Link
+                href={`${ROUTES.settings}/family`}
+                className={UI.footerLink}
+                onClick={() => setOpen(false)}
+              >
+                {copy.manageFamily}
+              </Link>
+            </div>
+          )}
         </div>
       ) : null}
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { fetchRashiNakshatra } from "@/lib/services/profile-rashi";
 import { Button } from "@/components/ui/button";
 import { FamilyAddMemberFields } from "@/components/family/FamilyAddMemberFields";
 import { useI18nConstants } from "@/hooks/useT";
@@ -62,6 +63,48 @@ export function FamilyAddMemberForm({
   const [locationFull, setLocationFull] = useState(
     member?.preferred_location ?? ""
   );
+
+  // Rasi / Nakshatram — computed from birth details like the profile page.
+  const [rashi, setRashi] = useState(member?.rashi ?? "");
+  const [nakshatra, setNakshatra] = useState(member?.nakshatra ?? "");
+  const [rashiBusy, setRashiBusy] = useState(false);
+  const [rashiError, setRashiError] = useState<string | null>(null);
+  const birthKeyRef = useRef(
+    member ? `${member.date_of_birth}|${toTimeInput(member.time_of_birth)}|${member.place_of_birth}` : ""
+  );
+
+  useEffect(() => {
+    const place = (pobFull || pob).trim();
+    if (!dob || !tob || !place) return;
+    const key = `${dob}|${tob}|${place}`;
+    // Existing member with unchanged birth details already has values.
+    if (key === birthKeyRef.current && rashi && nakshatra) return;
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setRashiBusy(true);
+      setRashiError(null);
+      try {
+        const result = await fetchRashiNakshatra({
+          dateOfBirth: dob,
+          timeOfBirth: tob,
+          birthLocation: place,
+        });
+        if (cancelled) return;
+        setRashi(result.rashi);
+        setNakshatra(result.nakshatra);
+        birthKeyRef.current = key;
+      } catch {
+        if (!cancelled) setRashiError(details.rashiResolveError);
+      } finally {
+        if (!cancelled) setRashiBusy(false);
+      }
+    }, 500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dob, tob, pob, pobFull]);
 
   function clearError(field: keyof FamilyMemberFieldErrors) {
     setErrors((prev) => {
@@ -180,6 +223,34 @@ export function FamilyAddMemberForm({
           showInfoAppSnackBar(copy.birthEditLocked);
         }}
       />
+      <label className={layout.fieldStack}>
+        <span className={layout.label}>{details.rasi}</span>
+        <input
+          readOnly
+          value={rashi}
+          placeholder={details.rasi}
+          className={cn(fieldUi.field, "cursor-default bg-black/[0.03]")}
+        />
+      </label>
+      <label className={layout.fieldStack}>
+        <span className={layout.label}>{details.nakshatram}</span>
+        <input
+          readOnly
+          value={nakshatra}
+          placeholder={details.nakshatram}
+          className={cn(fieldUi.field, "cursor-default bg-black/[0.03]")}
+        />
+      </label>
+      {rashiBusy ? (
+        <p className={cn(layout.span, "text-xs font-medium text-black/55")}>
+          {details.rashiResolving}
+        </p>
+      ) : null}
+      {rashiError ? (
+        <p className={cn(layout.span, "text-xs font-semibold text-[var(--color-brand-error)]")}>
+          {rashiError}
+        </p>
+      ) : null}
       {birthLocked ? (
         <p className={cn(layout.span, "text-xs text-black/50")}>
           {copy.birthEditLocked}

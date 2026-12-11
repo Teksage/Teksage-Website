@@ -60,7 +60,18 @@ export const FAMILY_COPY = {
   emptyMembers: "No family members yet. Add one to switch profiles from Home.",
   familySettingsSubtitle: "Add and manage family profiles for consultations and Ask.",
   selectRelationship: "Select a relationship.",
+  primaryOnlyTitle: "Switch to your own profile to use this",
+  primaryOnlyBody:
+    "You are viewing {name}'s profile. Account settings can only be changed from your own profile.",
+  primaryOnlySwitch: "Switch to {name}",
 } as const;
+
+/** Settings / header entries hidden while a family member chip is active. */
+export const PRIMARY_ONLY_SETTINGS_LINK_IDS = [
+  "whatsapp-updates",
+  "family",
+  "change-contact",
+] as const;
 
 export const FAMILY_LIMITS = {
   maxActive: 3,
