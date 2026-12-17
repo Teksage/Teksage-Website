@@ -24,7 +24,7 @@ export function HomeDashboardHeader({
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 bg-[color:var(--color-home-screen-mint)]/95 backdrop-blur-sm",
+        "sticky top-0 z-[80] bg-[color:var(--color-home-screen-mint)]/95 backdrop-blur-sm",
         className
       )}
     >

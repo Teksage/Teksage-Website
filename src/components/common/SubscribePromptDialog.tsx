@@ -1,27 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useI18nConstants } from "@/hooks/useT";
 import { useConsultationCurrency } from "@/hooks/useConsultationCurrency";
+import { useSubscribePromptPlans } from "@/hooks/useSubscribePromptPlans";
 import { SubscriptionPlanPicker } from "@/components/settings/SubscriptionPlanPicker";
 import { SETTINGS_PAGE_ASSETS } from "@/lib/constants/assets";
 import { ROUTES } from "@/lib/constants/routes";
 import { SUBSCRIBE_PROMPT, SUBSCRIBE_PROMPT_UI } from "@/lib/constants/subscribe-prompt";
-import { fetchPremiumPlans } from "@/lib/services/settings-subscription";
 import { writeSubscriptionCheckout } from "@/lib/subscription-checkout-session";
 import { PageLoadingCenter } from "@/components/common/Loader";
 import { cn } from "@/lib/utils";
-import type { SubscriptionPlan } from "@/types/settings";
 import type { SubscribePromptDialogProps } from "@/types/ui/subscribe-prompt";
-
-function sortPlans(plans: SubscriptionPlan[], currency: "INR" | "USD") {
-  const price = (p: SubscriptionPlan) =>
-    currency === "INR" ? p.localPlanPrice : p.foreignPlanPrice;
-  return [...plans].sort((a, b) => price(a) - price(b));
-}
 
 /** Flutter `SubscribePromptDialog` — dark card with plan picker + subscribe CTA. */
 export function SubscribePromptDialog({
@@ -32,43 +25,19 @@ export function SubscribePromptDialog({
   const SP = useI18nConstants(SUBSCRIBE_PROMPT);
   const router = useRouter();
   const currency = useConsultationCurrency();
-  const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    let cancelled = false;
-    setLoading(true);
-    void fetchPremiumPlans()
-      .then((list) => {
-        if (cancelled) return;
-        const sorted = sortPlans(list, currency);
-        setPlans(sorted);
-        const mid = sorted.length > 1 ? 1 : 0;
-        setSelectedId(sorted[mid]?.planId ?? null);
-      })
-      .catch(() => {
-        if (!cancelled) setPlans([]);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, currency]);
-
-  const recommendedId = useMemo(() => {
-    if (plans.length < 2) return plans[0]?.planId ?? null;
-    return plans[1]?.planId ?? null;
-  }, [plans]);
+  const {
+    plans,
+    loading,
+    selectedId,
+    setSelectedId,
+    recommendedId,
+    relatedProfileId,
+  } = useSubscribePromptPlans(open, currency);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   const symbol = currency === "INR" ? "\u20b9" : "$";
   const title = planStatus === "expired" ? SP.expiredTitle : SP.premiumTitle;
@@ -76,7 +45,11 @@ export function SubscribePromptDialog({
   function onSubscribe() {
     const plan = plans.find((p) => p.planId === selectedId);
     if (!plan) return;
-    writeSubscriptionCheckout({ planId: plan.planId, currency });
+    writeSubscriptionCheckout({
+      planId: plan.planId,
+      currency,
+      relatedProfileId,
+    });
     onClose();
     router.push(ROUTES.settingsSubscriptionPayment);
   }

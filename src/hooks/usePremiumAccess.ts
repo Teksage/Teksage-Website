@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useActiveCustomerId } from "@/hooks/useActiveCustomerId";
+import { PREMIUM_ACCESS_CHANGED_EVENT } from "@/lib/premium-access-events";
 import { fetchProfileSettings } from "@/lib/services/settings-profile";
 
 type PremiumAccessState = {
@@ -39,6 +40,15 @@ export function usePremiumAccess() {
 
   useEffect(() => {
     void reload();
+  }, [reload]);
+
+  useEffect(() => {
+    const onChange = () => {
+      void reload();
+    };
+    window.addEventListener(PREMIUM_ACCESS_CHANGED_EVENT, onChange);
+    return () =>
+      window.removeEventListener(PREMIUM_ACCESS_CHANGED_EVENT, onChange);
   }, [reload]);
 
   const normalizedStatus = state.planStatus.trim().toLowerCase();

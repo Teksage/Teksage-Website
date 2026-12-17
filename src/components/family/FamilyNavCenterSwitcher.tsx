@@ -21,7 +21,7 @@ export function FamilyNavCenterSwitcher({
 }: FamilyNavCenterSwitcherProps) {
   const copy = useI18nConstants(FAMILY_COPY);
   const user = useAuthStore((s) => s.user);
-  const { members, activeCustomerId, selectPrimary, selectMember, loading } =
+  const { members, activeCustomerId, selectPrimary, selectMember } =
     useFamilyMembers();
   const [open, setOpen] = useState(false);
   const [spinning, setSpinning] = useState(false);
@@ -87,7 +87,7 @@ export function FamilyNavCenterSwitcher({
     ]
   );
 
-  if (loading || members.length === 0) return null;
+  if (members.length === 0) return null;
 
   function onCenterClick() {
     setSpinning(true);

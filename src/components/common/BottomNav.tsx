@@ -37,9 +37,8 @@ export function BottomNav({ className }: BottomNavProps) {
   const pathname = usePathname();
   const { guardNavigation, shouldPromptLogin } = useAuthNavigation();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const { members, loading } = useFamilyMembers();
-  const showProfileSwitcher =
-    isAuthenticated && !loading && members.length > 0;
+  const { members } = useFamilyMembers();
+  const showProfileSwitcher = isAuthenticated && members.length > 0;
 
   const tabLabels = useMemo(
     () => MAIN_NAV_ITEMS.map((tab) => t(tab.label)),
