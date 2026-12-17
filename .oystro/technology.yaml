@@ -1,0 +1,88 @@
+# Technology and evidence contract.
+# Records toolchain decisions and the commands that prove the project works.
+
+project:
+  name: "my-project"
+
+stack:
+  language: "Go"
+  language_rationale: "Performance, single static binary, easy deployment"
+  # skill: "go" # single stack skill slug string (not a list; e.g. "go", "node", "python", "html") read via MCP `oystro_skill_read` (CLI fallback: `oystro protocol skill <slug>`)
+  database: "PostgreSQL"
+  database_rationale: "ACID transactions"
+
+# Runtime model and external exposure surface (optional top-level fields):
+# runtime: "none"   # set "none" for static HTML/JS, library, or CLI projects with no long-running daemon (and omit entrypoints: unless declaring an explicit CLI/daemon surface)
+# exposure: "local" # none | local | internal | public
+
+# Platform targets this project claims: one target per entry.
+# One negative assertion per target. The CLI reads and preserves this slot; a
+# target's presence is not checked at Gate 1 by this client.
+platforms: []
+#  - target: "linux/amd64"
+#    negative_assertion: "the run refuses to start when the sandbox profile cannot load"
+
+# Long-running services the evidence starts. A command that starts one of these
+# must stop it and leave its ports free.
+# concern_paths:
+#   security:    ["internal/auth/**", "internal/session/**"]
+#   privacy:     ["internal/pii/**", "**/migrations/**"]
+#   reliability: ["internal/jobs/**"]
+
+services:
+  # - id: web
+  #   start: ["npm", "run", "dev"]
+  #   stop: ["scripts/serve-owned.sh", "--stop"]
+  #   pidfile: ".oystro/run/web.pgid"
+  #   health:
+  #     url: "http://127.0.0.1:3000/healthz"
+  #     status: 200
+  #     ready_timeout: 30
+  #   ports: [3000]
+  #   # ports: [0]
+  #   evidence: "the run started it, the run stopped it, and the port is free"
+
+# Runtime surfaces the project declares. Every entrypoint needs a criterion that
+# names it with covers_entrypoint; status lists the uncovered ones, and the
+# release refuses while any remains.
+entrypoints:
+  # - id: EP-INTRADAY
+  #   target_module: "src/jobs/intraday.py"
+  #   argv: ["python", "src/jobs/intraday.py"]
+
+# Critical paths: the joins between slices. The phase smoke runs the ones the
+# phase diff implicates, and the release refuses until each has a passing receipt
+# on this tree.
+# critical_paths:
+#   - id: CP-OYSTRO
+#     scope: ["cmd", "internal", "e2e"]
+#     argv: ["make", "smoke"]
+#     expected_exit: 0
+#     marker: "smoke: 11 checks passed"
+#     timeout: 300
+
+# Quality checks: declare each `quality-*` check INSIDE `evidence:` below with
+# required_before: [verify]; Gate 1 refuses a slice whose evidence omits a declared check.
+# The threshold lives in the command or the pinned config — never in a review note.
+# A missing tool is a blocker with its install command, never a skip.
+#   Go:     go vet ./...      staticcheck ./...      golangci-lint run
+#   Python: ruff check .      ty check .            radon cc -n C -s .
+#   Node:   tsc --noEmit      eslint .              knip
+
+# Minimum evidence that must pass at the declared lifecycle points.
+# regression runs the full suite; smoke is an optional faster must-pass subset.
+evidence:
+  # - id: quality-vet
+  #   command: "go vet ./..."
+  #   required_before: [verify]
+  #   timeout: 120
+  - id: regression
+    command: "go test ./... -v"
+    required_before: [verify]
+    timeout: 120
+    evidence: "stdout, stderr, exit status, timestamp"
+  # - id: smoke
+  #   command: "bash scripts/integration-smoke.sh"
+  #   required_before: [review-pre-verify, verify]
+  #   timeout: 300
+  #   evidence: "stdout, stderr, exit status, timestamp"

@@ -1,0 +1,11 @@
+{
+  "product": "oystro",
+  "schema": 1,
+  "protocol_version": "0.0.22",
+  "protocol_source": "embedded",
+  "protocol_digest": "sha256:9407c5a975a71dc98e116d21ed874d1f69cbfd68fcba468eb1a107cfbc29e3b9",
+  "project_version": "0.0.1",
+  "created_at": 1797227440,
+  "init": "complete",
+  "scenario": "brownfield"
+}

@@ -1,23 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { switchActiveProfile } from "@/lib/active-profile";
 import {
-  getActiveCustomerId,
-  setActiveCustomerId,
-  setActiveProfileMeta,
-  switchActiveProfile,
-} from "@/lib/active-profile";
-import { FAMILY_MEMBERS_CHANGED_EVENT } from "@/lib/constants/family-ui";
+  FAMILY_COPY,
+  FAMILY_MEMBERS_CHANGED_EVENT,
+} from "@/lib/constants/family-ui";
 import {
   createFamilyMember,
   deleteFamilyMember,
-  fetchFamilyMembers,
   updateFamilyMember,
 } from "@/lib/services/family";
+import { useActiveCustomerId } from "@/hooks/useActiveCustomerId";
 import { useAppLoader } from "@/contexts/AppLoaderContext";
 import { useI18nConstants } from "@/hooks/useT";
-import { FAMILY_COPY } from "@/lib/constants/family-ui";
 import { useAuthStore } from "@/store/auth.store";
+import { useFamilyMembersStore } from "@/store/family-members.store";
 import type { FamilyMember, FamilyMemberInput } from "@/types/family";
 
 function notifyFamilyChanged() {
@@ -30,55 +28,18 @@ export function useFamilyMembers() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const copy = useI18nConstants(FAMILY_COPY);
   const loader = useAppLoader();
-  const [members, setMembers] = useState<FamilyMember[]>([]);
-  const [activeCustomerId, setActiveId] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const members = useFamilyMembersStore((s) => s.members);
+  const loading = useFamilyMembersStore((s) => s.loading);
+  const error = useFamilyMembersStore((s) => s.error);
+  const refreshStore = useFamilyMembersStore((s) => s.refresh);
+  const upsertMember = useFamilyMembersStore((s) => s.upsertMember);
+  const removeMemberLocal = useFamilyMembersStore((s) => s.removeMemberLocal);
+  const activeCustomerId = useActiveCustomerId();
   const [switching, setSwitching] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!isAuthenticated) {
-      setMembers([]);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      const rows = await fetchFamilyMembers();
-      setMembers(rows);
-      const current = getActiveCustomerId();
-      const stillValid =
-        current === 0 || rows.some((m) => m.customer_id === current);
-      if (!stillValid) {
-        setActiveCustomerId(0);
-        setActiveProfileMeta(null);
-        setActiveId(0);
-      } else {
-        setActiveId(current);
-        if (current > 0) {
-          const m = rows.find((row) => row.customer_id === current);
-          if (m) {
-            setActiveProfileMeta({
-              customerId: current,
-              relatedProfileId: m.id,
-              displayName:
-                m.display_name ||
-                `${m.first_name} ${m.last_name}`.trim() ||
-                m.first_name,
-              firstName: m.first_name,
-              lastName: m.last_name,
-              preferredLocation: m.preferred_location,
-            });
-          }
-        }
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load family");
-      setMembers([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [isAuthenticated]);
+    await refreshStore(isAuthenticated);
+  }, [isAuthenticated, refreshStore]);
 
   useEffect(() => {
     void refresh();
@@ -95,7 +56,7 @@ export function useFamilyMembers() {
 
   const switchTo = useCallback(
     async (customerId: number, member?: FamilyMember | null) => {
-      const current = getActiveCustomerId();
+      const current = activeCustomerId;
       const nextId = customerId > 0 ? customerId : 0;
       if (current === nextId) return;
 
@@ -121,12 +82,11 @@ export function useFamilyMembers() {
           onBeforeReload: () => loader.show(message),
         });
       } finally {
-        // Reload normally unmounts; hide only if reload was blocked.
         setSwitching(false);
         loader.hide();
       }
     },
-    [copy.family, copy.primary, copy.switchingTo, loader]
+    [activeCustomerId, copy.family, copy.primary, copy.switchingTo, loader]
   );
 
   const selectPrimary = useCallback(() => {
@@ -149,30 +109,33 @@ export function useFamilyMembers() {
   const addMember = useCallback(
     async (body: FamilyMemberInput) => {
       const created = await createFamilyMember(body);
+      if (created?.id) upsertMember(created);
       notifyFamilyChanged();
       await refresh();
       return created;
     },
-    [refresh]
+    [refresh, upsertMember]
   );
 
   const editMember = useCallback(
     async (memberId: number, body: FamilyMemberInput) => {
       const updated = await updateFamilyMember(memberId, body);
+      if (updated?.id) upsertMember(updated);
       notifyFamilyChanged();
       await refresh();
       return updated;
     },
-    [refresh]
+    [refresh, upsertMember]
   );
 
   const removeMember = useCallback(
     async (memberId: number) => {
       await deleteFamilyMember(memberId);
+      removeMemberLocal(memberId);
       notifyFamilyChanged();
       await refresh();
     },
-    [refresh]
+    [refresh, removeMemberLocal]
   );
 
   return {

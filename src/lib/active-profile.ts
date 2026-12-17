@@ -35,6 +35,12 @@ export function getActiveProfileMeta(): ActiveProfileMeta | null {
   }
 }
 
+/** Related-profile id for the active family chip, or null on Primary. */
+export function getActiveRelatedProfileId(): number | null {
+  const id = getActiveProfileMeta()?.relatedProfileId ?? 0;
+  return id > 0 ? id : null;
+}
+
 export function setActiveCustomerId(customerId: number): void {
   if (typeof window === "undefined") return;
   if (!customerId || customerId <= 0) {

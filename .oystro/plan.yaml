@@ -1,0 +1,38 @@
+# Phase and slice plan. define updates the active phase and the hotfix lane.
+# A slice never changes VERSION. Only a release does.
+model: "3"
+milestones:
+  - id: M1
+    name: "Initial Release"
+    kind: product # product | patch
+    version: "0.1.0"
+    status: active # pending | active | resolved
+    phases:
+      - id: PHASE-01
+        name: "Foundation"
+        goal: "" # one sentence, from the phase interview
+        intent_ref: "" # G-## from system-intent.yaml
+        kind: "product" # product (default, minor bump) | patch (pure patch phase, patch bump)
+        status: "active" # pending | active | resolved
+        # depends_on: [] # optional phase dependencies
+        # wave: 1 # optional; set explicitly only in multi-repo projects to coordinate cross-repo order
+        absorbed: [] # hotfix tags merged into this phase branch
+        patches: [] # patch IDs bundled into this phase release
+        slices: []
+          # - id: S001
+          #   name: "Slice name"
+          #   kind: feature # feature | change | bug
+          #   status: active # pending | active | building | verified | resolved | archived
+          #   resolution: "" # before-release | next-phase, set at Gate 2 for an open change or bug
+
+# Out-of-band emergency defect fixes. Must be branched exclusively from main (the latest release tag).
+hotfixes: []
+  # - id: H001
+  #   name: "Production fix"
+  #   severity: blocker # blocker | major | minor | trivial
+  #   decided_by: "" # who chose the lane, and when
+  #   branch: "hotfix/H001"
+  #   base: "main"
+  #   status: pending # pending | active | verified | released | abandoned
+  #   released_in: "" # patch version, for example 0.1.1
+  #   tag: "" # release tag, for example v0.1.1

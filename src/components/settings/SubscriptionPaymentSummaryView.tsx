@@ -31,6 +31,7 @@ import {
   SETTINGS_SUBSCRIPTIONS_COPY,
   SUBSCRIPTION_AUTO_PAY_DEFAULT_ENABLED,
 } from "@/lib/constants/settings-subscriptions";
+import { notifyPremiumAccessChanged } from "@/lib/premium-access-events";
 import {
   isPremiumProfileActivated,
   refreshAuthProfileAfterSubscription,
@@ -287,12 +288,14 @@ export function SubscriptionPaymentSummaryView({ onBack }: Props) {
     try {
       const profile = await waitForPremiumActivation();
       if (!isPremiumProfileActivated(profile)) {
+        notifyPremiumAccessChanged();
         showErrorAppSnackBar(SUB.activatingPending);
         router.replace(ROUTES.settingsSubscriptions);
         return;
       }
       clearSubscriptionActivating();
       await refreshAuthProfileAfterSubscription();
+      notifyPremiumAccessChanged();
       setSuccessOpen(true);
     } catch {
       showErrorAppSnackBar(P.paymentFailed);

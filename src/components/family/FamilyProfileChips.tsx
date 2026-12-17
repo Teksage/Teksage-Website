@@ -29,7 +29,7 @@ export function FamilyProfileChips({ className }: FamilyProfileChipsProps) {
   const copy = useI18nConstants(FAMILY_COPY);
   const relationLabels = useI18nConstants(RELATED_RELATIONSHIP_COPY);
   const user = useAuthStore((s) => s.user);
-  const { members, activeCustomerId, selectPrimary, selectMember, loading } =
+  const { members, activeCustomerId, selectPrimary, selectMember } =
     useFamilyMembers();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -43,7 +43,7 @@ export function FamilyProfileChips({ className }: FamilyProfileChipsProps) {
     return () => document.removeEventListener("mousedown", onDocClick);
   }, [open]);
 
-  if (loading || members.length === 0) return null;
+  if (members.length === 0) return null;
 
   const ownerFirst = (user?.firstName ?? "").trim();
   const ownerLast = (user?.lastName ?? "").trim();
