@@ -118,13 +118,18 @@ export const CHAT_LAYOUT = {
   embedHeaderTitle: `${TYPO.h3Bold} text-white`,
   appBarTitle: `${TYPO.h3Bold} flex-1 text-center text-white`,
   /** Follow-up chips rendered inline under the latest answer, indented to the bubble column. */
-  relatedInlineWrap: "relative z-10 -mt-1 pl-[2.875rem]",
-  relatedInlineTitle: `${TYPO.caption} mb-1.5 font-medium text-black/50`,
-  relatedInlineRow:
-    "-mr-5 flex gap-2 overflow-x-auto pb-1 pr-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+  /** Follow-up list: a quiet card of rows, visually distinct from the pill action buttons. */
+  relatedInlineWrap:
+    "relative z-10 ml-[2.875rem] max-w-[min(92%,34rem)] shrink-0 overflow-hidden rounded-2xl border border-black/[0.06] bg-white/70 backdrop-blur-sm lg:max-w-[min(90%,42rem)]",
+  relatedInlineTitle: `${TYPO.caption} flex items-center gap-1.5 px-4 pb-1 pt-2.5 font-semibold text-black/45`,
+  relatedTitleIcon: "size-3.5 text-[var(--color-brand-primary)]",
+  relatedInlineRow: "flex flex-col divide-y divide-black/[0.05] pb-1",
   relatedChip:
-    "line-clamp-2 max-w-[16rem] rounded-2xl border border-black/10 bg-white px-3.5 py-1.5 text-left text-xs font-medium text-black/75 shadow-[0_1px_4px_rgb(0_0_0_/_0.05)] transition-colors hover:bg-[var(--color-home-screen-mint)] lg:max-w-[22rem]",
-  relatedChipSkeleton: "h-8 w-44 shrink-0 animate-pulse rounded-full bg-black/5",
+    "group flex w-full items-center gap-3 px-4 py-2 text-left text-[13px] font-medium leading-snug text-black/70 transition-colors hover:bg-[var(--color-home-screen-mint)]/60 hover:text-[var(--color-brand-black)] focus-visible:bg-[var(--color-home-screen-mint)]/60 focus-visible:outline-none",
+  relatedChipText: "min-w-0 flex-1 line-clamp-2",
+  relatedChipIcon:
+    "size-4 shrink-0 text-black/25 transition-all group-hover:translate-x-0.5 group-hover:text-[var(--color-brand-primary)]",
+  relatedChipSkeleton: "mx-4 my-2.5 h-4 w-2/3 animate-pulse rounded bg-black/[0.06]",
   composerShell: "bg-[var(--color-chat-composer-bg)]",
   /** Standalone `/chat` — hidden on desktop (`lg+`); home embed omits the strip entirely. */
   consultStripRoot: "relative z-10 shrink-0 lg:hidden",
