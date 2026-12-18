@@ -14,8 +14,7 @@ export const CONSULTATION_LISTING_SCREEN = {
 export const CONSULTATION_SLOT_BADGE = {
   todayOne: "1 slot available today",
   todayMany: "{count} slots available today",
-  nextAvailable: "Next available: {date}",
-  none: "No slots available",
+  none: "No slots today",
 } as const;
 
 export const CONSULTATION_SLOT_BADGE_LAYOUT = {
@@ -28,7 +27,6 @@ export const CONSULTATION_SLOT_BADGE_LAYOUT = {
   pulseDot: "relative inline-flex size-2 rounded-full bg-current",
   today:
     "bg-[color-mix(in_srgb,var(--color-brand-primary)_10%,white)] text-[var(--color-brand-primary)] ring-[var(--color-brand-primary)]/20",
-  later: "bg-sky-50 text-sky-700 ring-sky-200/80",
   none: "bg-black/[0.03] text-black/45 ring-black/[0.06]",
 } as const;
 

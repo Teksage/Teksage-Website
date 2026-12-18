@@ -22,7 +22,6 @@ export interface ConsultationHubAstroCardProps {
 export interface ConsultationSlotBadgeProps {
   availability: ConsultationSlotAvailability;
   todayOpenSlots?: number | null;
-  nextAvailableAt?: string | null;
   className?: string;
 }
 

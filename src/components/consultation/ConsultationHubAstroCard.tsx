@@ -100,7 +100,6 @@ export function ConsultationHubAstroCard({
           <ConsultationSlotBadge
             availability={availability}
             todayOpenSlots={astrologer.today_open_slots}
-            nextAvailableAt={astrologer.next_available_at}
             className="ml-auto mt-0.5"
           />
         </div>

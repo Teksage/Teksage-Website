@@ -32,7 +32,7 @@ export interface ConsultationAstrologer {
 }
 
 /** `unknown` = backend did not send slot fields (older API) — card behaves as before. */
-export type ConsultationSlotAvailability = "today" | "later" | "none" | "unknown";
+export type ConsultationSlotAvailability = "today" | "none" | "unknown";
 
 export interface ConsultationReviewEvent {
   rating?: number | null;
