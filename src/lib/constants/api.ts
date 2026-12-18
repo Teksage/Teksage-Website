@@ -106,6 +106,7 @@ export const API_ENDPOINTS = {
   astrologerNakshatra: "/api/astrologer/nakshatra",
   astrologerSlots: "/api/astrologer/slots",
   astrologerSlotsCreate: "/api/astrologer/slots/create",
+  astrologerSlotsSummary: "/api/astrologer/slots/summary",
   astrologerBook: "/api/astrologer/book",
   astrologerQuestions: "/api/astrologer/questions",
   astroEvents: "/api/astrologer/events",

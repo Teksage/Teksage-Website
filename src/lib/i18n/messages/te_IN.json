@@ -1611,5 +1611,15 @@
   "Used & expired": "ఉపయోగించినవి & గడువు ముగిసినవి",
   "You used this reward on {date}": "మీరు ఈ రివార్డ్‌ను {date}న ఉపయోగించారు",
   "You used this reward": "మీరు ఈ రివార్డ్‌ను ఉపయోగించారు",
-  "Expired on {date}": "{date}న గడువు ముగిసింది"
+  "Expired on {date}": "{date}న గడువు ముగిసింది",
+  "1 slot available today": "ఈరోజు 1 స్లాట్ అందుబాటులో ఉంది",
+  "{count} slots available today": "ఈరోజు {count} స్లాట్‌లు అందుబాటులో ఉన్నాయి",
+  "You have {count} open slots today": "ఈరోజు మీకు {count} ఖాళీ స్లాట్‌లు ఉన్నాయి",
+  "You have 1 open slot today": "ఈరోజు మీకు ఒక ఖాళీ సమయం ఉంది",
+  "{booked} booked": "{booked} బుక్ చేయబడింది",
+  "Customers can book these slots now.": "వినియోగదారులు ఇప్పుడు ఈ స్లాట్‌లను బుక్ చేసుకోవచ్చు.",
+  "You have no slots today": "ఈరోజు మీకు ఖాళీ స్థలాలు లేవు",
+  "Add availability so customers can consult you.": "వినియోగదారులు మిమ్మల్ని సంప్రదించడానికి వీలుగా లభ్యతను తెలియజేయండి.",
+  "Add slots": "స్లాట్‌లను జోడించండి",
+  "Manage": "నిర్వహించండి"
 }

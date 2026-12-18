@@ -32,6 +32,7 @@ export function ChatPageView({ embedded = false, embedHeader }: ChatPageViewProp
   /** Compact only while the yearly promo banner is open — otherwise restore prior full landing. */
   const landingCompact = embedded && promoBannerVisible;
   const listEndRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [composerPlaceholder, setComposerPlaceholder] = useState<string>(
     CS.composerPlaceholder
   );
@@ -91,9 +92,46 @@ export function ChatPageView({ embedded = false, embedHeader }: ChatPageViewProp
     return () => mq.removeEventListener("change", apply);
   }, [CS.composerPlaceholder, CS.composerPlaceholderDesktop]);
 
+  /** True while the reader is at (or near) the bottom — only then do we auto-follow. */
+  const pinnedToBottomRef = useRef(true);
+
+  function scrollToBottom(behavior: ScrollBehavior) {
+    // Landing view shares this scroll box — never jump it to the bottom.
+    if (!listEndRef.current) return;
+    const el = scrollRef.current;
+    // Desktop: the message box scrolls. Mobile: the window scrolls (sticky header).
+    if (el && el.scrollHeight > el.clientHeight + 1) {
+      el.scrollTo({ top: el.scrollHeight, behavior });
+    } else {
+      listEndRef.current.scrollIntoView({ behavior, block: "end" });
+    }
+  }
+
   useEffect(() => {
-    listEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, showTyping]);
+    pinnedToBottomRef.current = true;
+    const id = requestAnimationFrame(() => scrollToBottom("smooth"));
+    return () => cancelAnimationFrame(id);
+  }, [messages, showTyping, relatedLoading, relatedQueries.length]);
+
+  /**
+   * Content can grow after the scroll above (related-questions card, audio player,
+   * fonts). Keep the view pinned to the bottom so the last block is never cut off.
+   */
+  useEffect(() => {
+    const list = listEndRef.current?.parentElement;
+    if (!list || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      if (pinnedToBottomRef.current) scrollToBottom("auto");
+    });
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, [isConversation, hasMessages]);
+
+  function handleScroll() {
+    const el = scrollRef.current;
+    if (!el) return;
+    pinnedToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 96;
+  }
 
   useEffect(() => {
     if (!toast) return;
@@ -220,6 +258,8 @@ export function ChatPageView({ embedded = false, embedHeader }: ChatPageViewProp
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         <div
+          ref={scrollRef}
+          onScroll={handleScroll}
           className={
             isConversation
               ? CHAT_LAYOUT.conversationScroll
@@ -246,6 +286,14 @@ export function ChatPageView({ embedded = false, embedHeader }: ChatPageViewProp
                   onRetry={retryMessage}
                   listEndRef={listEndRef}
                   showTyping={showTyping}
+                  relatedSlot={
+                    <ChatRelatedQueries
+                      queries={relatedQueries}
+                      loading={relatedLoading}
+                      visible={canSendMore && !showTyping}
+                      onSelect={setInput}
+                    />
+                  }
                 />
               ) : (
                 <div ref={listEndRef} className="h-px shrink-0" aria-hidden />
@@ -262,21 +310,6 @@ export function ChatPageView({ embedded = false, embedHeader }: ChatPageViewProp
             </>
           )}
         </div>
-
-        {sessionReady ? (
-          <ChatRelatedQueries
-            queries={relatedQueries}
-            loading={relatedLoading}
-            visible={
-              canSendMore &&
-              !showTyping &&
-              isConversation &&
-              hasMessages &&
-              (relatedLoading || relatedQueries.length > 0)
-            }
-            onSelect={setInput}
-          />
-        ) : null}
 
         {sessionReady && canSendMore ? (
           <ChatComposer
@@ -298,6 +331,7 @@ export function ChatPageView({ embedded = false, embedHeader }: ChatPageViewProp
             micDisabled={!enableInput || !sessionReady}
             preferenceBar={preferenceBar}
             embedded={embedded}
+            showTryAsking={!isConversation}
           />
         ) : sessionReady ? (
           <ChatSubscribeStrip

@@ -12,12 +12,15 @@ export function ChatMessageBubble({
   message,
   userInitials,
   userQuestion,
+  aiResponse,
   onRetry,
 }: {
   message: ChatMessage;
   userInitials: string;
   /** Text of the preceding user message — enables Ask Astrologer / Book Consultation actions. */
   userQuestion?: string;
+  /** Full reply text (all bubbles of the run); defaults to this bubble's text. */
+  aiResponse?: string;
   onRetry?: () => void;
 }) {
   const CS = useI18nConstants(CHAT_SCREEN);
@@ -50,7 +53,7 @@ export function ChatMessageBubble({
         {showActions ? (
           <ChatMessageActions
             userQuestion={userQuestion!}
-            aiResponse={message.text}
+            aiResponse={aiResponse ?? message.text}
           />
         ) : null}
         {isUser && message.status === "failed" ? (

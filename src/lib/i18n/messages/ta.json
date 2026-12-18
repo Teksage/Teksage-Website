@@ -1611,5 +1611,15 @@
   "Used & expired": "பயன்படுத்தியவை & காலாவதியானவை",
   "You used this reward on {date}": "இந்த வெகுமதியை {date} அன்று பயன்படுத்தினீர்கள்",
   "You used this reward": "இந்த வெகுமதியை பயன்படுத்தினீர்கள்",
-  "Expired on {date}": "{date} அன்று காலாவதியானது"
+  "Expired on {date}": "{date} அன்று காலாவதியானது",
+  "1 slot available today": "இன்று ஒரு இடம் காலியாக உள்ளது",
+  "{count} slots available today": "{count} இன்று இடங்கள் உள்ளன",
+  "You have {count} open slots today": "இன்று உங்களிடம் {count} காலியிடங்கள் உள்ளன.",
+  "You have 1 open slot today": "இன்று உங்களுக்கு ஒரு காலியிடம் உள்ளது.",
+  "{booked} booked": "{booked} முன்பதிவு செய்யப்பட்டது",
+  "Customers can book these slots now.": "வாடிக்கையாளர்கள் இந்த நேர ஒதுக்கீடுகளை இப்போது முன்பதிவு செய்யலாம்.",
+  "You have no slots today": "இன்று உங்களுக்கு இடங்கள் இல்லை",
+  "Add availability so customers can consult you.": "வாடிக்கையாளர்கள் உங்களைத் தொடர்புகொள்ள வசதியாக, உங்கள் கிடைக்கும் நேரத்தை உள்ளிடவும்.",
+  "Add slots": "ஸ்லாட்டுகளைச் சேர்க்கவும்",
+  "Manage": "நிர்வகிக்கவும்"
 }

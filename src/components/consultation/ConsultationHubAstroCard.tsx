@@ -8,8 +8,10 @@ import {
   CONSULTATION_HOME_SCREEN,
   CONSULTATION_HUB_ASTRO_CARD as CARD,
 } from "@/lib/constants/consultation-home";
+import { ConsultationSlotBadge } from "@/components/consultation/ConsultationSlotBadge";
 import { CONSULTATION_LISTING_SCREEN } from "@/lib/constants/consultation-listing";
 import { consultationFeeForAstrologer } from "@/lib/consultation-currency";
+import { consultationSlotAvailability } from "@/lib/consultation-slot-availability";
 import {
   consultationAstrologerInitials,
   consultationAstrologerName,
@@ -37,6 +39,7 @@ export function ConsultationHubAstroCard({
   const profileHref = publicProfileUrl ?? href;
   const profileOpenExternal = Boolean(publicProfileUrl);
   const openAria = CH.openAstrologerAria.replace("{name}", name);
+  const availability = consultationSlotAvailability(astrologer);
 
   function openProfile() {
     if (profileOpenExternal) {
@@ -94,6 +97,11 @@ export function ConsultationHubAstroCard({
               {formatConsultationLanguageList(astrologer.languages)}
             </p>
           </div>
+          <ConsultationSlotBadge
+            availability={availability}
+            todayOpenSlots={astrologer.today_open_slots}
+            className="ml-auto mt-0.5"
+          />
         </div>
 
         <div className={CARD.statsRow}>

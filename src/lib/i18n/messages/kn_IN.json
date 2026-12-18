@@ -1611,5 +1611,15 @@
   "Used & expired": "ಬಳಸಿದ & ಅವಧಿ ಮೀರಿದ",
   "You used this reward on {date}": "ನೀವು ಈ ಬಹುಮಾನವನ್ನು {date} ರಂದು ಬಳಸಿದ್ದೀರಿ",
   "You used this reward": "ನೀವು ಈ ಬಹುಮಾನವನ್ನು ಬಳಸಿದ್ದೀರಿ",
-  "Expired on {date}": "{date} ರಂದು ಅವಧಿ ಮುಗಿದಿದೆ"
+  "Expired on {date}": "{date} ರಂದು ಅವಧಿ ಮುಗಿದಿದೆ",
+  "1 slot available today": "ಇಂದು 1 ಸ್ಲಾಟ್ ಲಭ್ಯವಿದೆ",
+  "{count} slots available today": "{count} ಇಂದು ಲಭ್ಯವಿರುವ ಸ್ಲಾಟ್‌ಗಳು",
+  "You have {count} open slots today": "ಇಂದು ನಿಮ್ಮಲ್ಲಿ {count} ಖಾಲಿ ಹುದ್ದೆಗಳಿವೆ.",
+  "You have 1 open slot today": "ಇಂದು ನಿಮಗೆ 1 ಖಾಲಿ ಹುದ್ದೆ ಇದೆ.",
+  "{booked} booked": "{booked} ಬುಕ್ ಮಾಡಲಾಗಿದೆ",
+  "Customers can book these slots now.": "ಗ್ರಾಹಕರು ಈಗ ಈ ಸ್ಲಾಟ್‌ಗಳನ್ನು ಬುಕ್ ಮಾಡಬಹುದು.",
+  "You have no slots today": "ಇಂದು ನಿಮಗೆ ಯಾವುದೇ ಸ್ಲಾಟ್‌ಗಳಿಲ್ಲ.",
+  "Add availability so customers can consult you.": "ಗ್ರಾಹಕರು ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗುವಂತೆ ಲಭ್ಯತೆಯನ್ನು ಸೇರಿಸಿ.",
+  "Add slots": "ಸ್ಲಾಟ್‌ಗಳನ್ನು ಸೇರಿಸಿ",
+  "Manage": "ನಿರ್ವಹಿಸಿ"
 }

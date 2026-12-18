@@ -1611,5 +1611,15 @@
   "Used & expired": "ഉപയോഗിച്ചതും കാലഹരണപ്പെട്ടതും",
   "You used this reward on {date}": "നിങ്ങൾ ഈ റിവാർഡ് {date}-ന് ഉപയോഗിച്ചു",
   "You used this reward": "നിങ്ങൾ ഈ റിവാർഡ് ഉപയോഗിച്ചു",
-  "Expired on {date}": "{date}-ന് കാലഹരണപ്പെട്ടു"
+  "Expired on {date}": "{date}-ന് കാലഹരണപ്പെട്ടു",
+  "1 slot available today": "ഇന്ന് ഒരു സ്ലോട്ട് ലഭ്യമാണ്",
+  "{count} slots available today": "{count} സ്ലോട്ടുകൾ ഇന്ന് ലഭ്യമാണ്",
+  "You have {count} open slots today": "ഇന്ന് നിങ്ങൾക്ക് {count} ഓപ്പൺ സ്ലോട്ടുകൾ ഉണ്ട്",
+  "You have 1 open slot today": "ഇന്ന് നിങ്ങൾക്ക് ഒരു ഓപ്പൺ സ്ലോട്ട് ഉണ്ട്.",
+  "{booked} booked": "{booked} ബുക്ക് ചെയ്തു",
+  "Customers can book these slots now.": "ഉപഭോക്താക്കൾക്ക് ഇപ്പോൾ ഈ സ്ലോട്ടുകൾ ബുക്ക് ചെയ്യാം.",
+  "You have no slots today": "ഇന്ന് നിങ്ങൾക്ക് സ്ലോട്ടുകളൊന്നുമില്ല.",
+  "Add availability so customers can consult you.": "ഉപഭോക്താക്കൾക്ക് നിങ്ങളുമായി കൂടിയാലോചിക്കാൻ കഴിയുന്ന തരത്തിൽ ലഭ്യത ചേർക്കുക.",
+  "Add slots": "സ്ലോട്ടുകൾ ചേർക്കുക",
+  "Manage": "കൈകാര്യം ചെയ്യുക"
 }
