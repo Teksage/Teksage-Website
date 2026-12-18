@@ -1614,7 +1614,6 @@
   "Expired on {date}": "{date}-ന് കാലഹരണപ്പെട്ടു",
   "1 slot available today": "ഇന്ന് ഒരു സ്ലോട്ട് ലഭ്യമാണ്",
   "{count} slots available today": "{count} സ്ലോട്ടുകൾ ഇന്ന് ലഭ്യമാണ്",
-  "Next available: {date}": "അടുത്തതായി ലഭ്യമാകുന്നത്: {date}",
   "You have {count} open slots today": "ഇന്ന് നിങ്ങൾക്ക് {count} ഓപ്പൺ സ്ലോട്ടുകൾ ഉണ്ട്",
   "You have 1 open slot today": "ഇന്ന് നിങ്ങൾക്ക് ഒരു ഓപ്പൺ സ്ലോട്ട് ഉണ്ട്.",
   "{booked} booked": "{booked} ബുക്ക് ചെയ്തു",

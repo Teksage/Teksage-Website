@@ -14,7 +14,7 @@ export const CONSULTATION_LISTING_SCREEN = {
 export const CONSULTATION_SLOT_BADGE = {
   todayOne: "1 slot available today",
   todayMany: "{count} slots available today",
-  none: "No slots today",
+  none: "No slots available today",
 } as const;
 
 export const CONSULTATION_SLOT_BADGE_LAYOUT = {

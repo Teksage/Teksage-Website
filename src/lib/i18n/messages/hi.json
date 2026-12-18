@@ -1614,7 +1614,6 @@
   "Expired on {date}": "{date} को समाप्त",
   "1 slot available today": "आज केवल 1 स्लॉट उपलब्ध है",
   "{count} slots available today": "आज {count} स्लॉट उपलब्ध हैं",
-  "Next available: {date}": "अगला उपलब्ध: {date}",
   "You have {count} open slots today": "आज आपके पास {count} रिक्त स्लॉट उपलब्ध हैं",
   "You have 1 open slot today": "आज आपके पास 1 स्लॉट खाली है",
   "{booked} booked": "{booked} ने बुकिंग की",

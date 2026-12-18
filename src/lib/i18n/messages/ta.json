@@ -1614,7 +1614,6 @@
   "Expired on {date}": "{date} அன்று காலாவதியானது",
   "1 slot available today": "இன்று ஒரு இடம் காலியாக உள்ளது",
   "{count} slots available today": "{count} இன்று இடங்கள் உள்ளன",
-  "Next available: {date}": "அடுத்துக் கிடைக்கும்: {date}",
   "You have {count} open slots today": "இன்று உங்களிடம் {count} காலியிடங்கள் உள்ளன.",
   "You have 1 open slot today": "இன்று உங்களுக்கு ஒரு காலியிடம் உள்ளது.",
   "{booked} booked": "{booked} முன்பதிவு செய்யப்பட்டது",

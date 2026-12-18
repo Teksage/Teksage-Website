@@ -1614,7 +1614,6 @@
   "Expired on {date}": "Expired on {date}",
   "1 slot available today": "1 slot available today",
   "{count} slots available today": "{count} slots available today",
-  "Next available: {date}": "Next available: {date}",
   "You have {count} open slots today": "You have {count} open slots today",
   "You have 1 open slot today": "You have 1 open slot today",
   "{booked} booked": "{booked} booked",

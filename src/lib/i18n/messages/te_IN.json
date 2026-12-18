@@ -1614,7 +1614,6 @@
   "Expired on {date}": "{date}న గడువు ముగిసింది",
   "1 slot available today": "ఈరోజు 1 స్లాట్ అందుబాటులో ఉంది",
   "{count} slots available today": "ఈరోజు {count} స్లాట్‌లు అందుబాటులో ఉన్నాయి",
-  "Next available: {date}": "తదుపరి అందుబాటులో ఉన్నది: {date}",
   "You have {count} open slots today": "ఈరోజు మీకు {count} ఖాళీ స్లాట్‌లు ఉన్నాయి",
   "You have 1 open slot today": "ఈరోజు మీకు ఒక ఖాళీ సమయం ఉంది",
   "{booked} booked": "{booked} బుక్ చేయబడింది",
