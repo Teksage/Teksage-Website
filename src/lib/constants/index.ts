@@ -31,6 +31,9 @@ export * from "./web-embed";
 export * from "./default-region";
 export * from "./default-profile";
 export * from "./partner-referral";
+export * from "./family-ui";
+export * from "./family-switcher-ui";
+export * from "./family-arc-menu-ui";
 export * from "./downloads";
 export * from "./loader-ui";
 export * from "./brand-login-logo";
@@ -107,6 +110,10 @@ export const STORAGE_KEYS = {
   consultationSummary: "teksage_consultation_summary",
   subscriptionCheckout: "teksage_subscription_checkout",
   partnerRefCode: "teksage_partner_ref_code",
+  /** Active family/primary customer_id for multiprofile (0 = primary). */
+  activeCustomerId: "teksage_active_customer_id",
+  /** Cached active family member display name for header while switched. */
+  activeProfileMeta: "teksage_active_profile_meta",
 } as const;
 
 /** Deprecated auth keys — migrated to `STORAGE_KEYS.authStore`; cleared on logout. */

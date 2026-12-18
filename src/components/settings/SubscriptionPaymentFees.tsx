@@ -36,9 +36,16 @@ export function SubscriptionPaymentFees({
         </span>
       </div>
       {totals.discount > 0 ? (
-        <div className={cn(SUBSCRIPTION_PAYMENT_LAYOUT.feeRow, "mt-5")}>
-          <span>{referralLocked ? P.referralDiscount : P.discount}</span>
+        <div
+          className={cn(
+            SUBSCRIPTION_PAYMENT_LAYOUT.feeRow,
+            "mt-5",
+            referralLocked && "font-semibold text-[var(--color-brand-primary)]"
+          )}
+        >
+          <span>{referralLocked ? promoCopy.referralSaved : P.discount}</span>
           <span>
+            {referralLocked ? "- " : ""}
             {symbol}
             {totals.discount.toFixed(2)}
           </span>
@@ -66,7 +73,8 @@ export function SubscriptionPaymentFees({
           </div>
         </>
       ) : null}
-      {showPromo ? (
+      {/* Referral is auto-applied and shown in the green row above: no promo box. */}
+      {showPromo && !referralLocked ? (
         <>
           <div className={SUBSCRIPTION_PAYMENT_LAYOUT.dashed} />
           <PromoCodeField

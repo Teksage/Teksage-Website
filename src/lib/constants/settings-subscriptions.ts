@@ -57,6 +57,9 @@ export const SETTINGS_SUBSCRIPTIONS_COPY = {
   subscribeCta: "Subscribe",
   upgradeCta: "Upgrade Plan",
   currentPlan: "Your Current Plan",
+  memberPlanTitle: "Plan for {name}",
+  memberNoPlan:
+    "This family profile has no Premium plan yet. Subscribe for this profile to unlock full predictions.",
   planLabel: "Plan",
   recommended: "Recommended",
   processing: "Processing…",

@@ -3,8 +3,9 @@ import type { PartnerDiscountState } from "@/types/partner-referral";
 export type PartnerBannerRow = {
   key: string;
   label: string;
-  kind: "pct" | "status";
+  kind: "pct" | "status" | "text";
   pct?: number;
+  text?: string;
   statusLabel?: string;
 };
 
@@ -14,6 +15,9 @@ export type PartnerBannerRowCopy = {
   used: string;
   expired: string;
   inactive: string;
+  /** Friend referral welcome row ("First month" / "₹{amount} off"). */
+  welcomeLabel?: string;
+  welcomeOff?: string;
 };
 
 function rowEligible(status: string, pct: number): boolean {
@@ -60,6 +64,23 @@ export function partnerBannerRows(
     discount.consultStatus,
     discount.consultPct
   );
+  if (
+    discount.welcomeStatus === "active" &&
+    (discount.welcomeCapInr ?? 0) > 0 &&
+    discount.daysLeft > 0 &&
+    copy.welcomeLabel &&
+    copy.welcomeOff
+  ) {
+    rows.unshift({
+      key: "welcome",
+      label: copy.welcomeLabel,
+      kind: "text",
+      text: copy.welcomeOff.replace(
+        "{amount}",
+        String(Math.round(discount.welcomeCapInr ?? 0))
+      ),
+    });
+  }
   return rows;
 }
 
@@ -67,7 +88,9 @@ export function partnerBannerShowTimer(discount: PartnerDiscountState): boolean 
   if (discount.codeActive === false) return false;
   if ((discount.daysLeft ?? 0) <= 0) return false;
   return (
-    discount.consultStatus === "active" || discount.yearlyStatus === "active"
+    discount.consultStatus === "active" ||
+    discount.yearlyStatus === "active" ||
+    discount.welcomeStatus === "active"
   );
 }
 

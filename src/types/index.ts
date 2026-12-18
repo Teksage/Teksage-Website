@@ -26,6 +26,14 @@ export type {
 
 export type { UserProfile } from "./user-profile";
 export type { PartnerDiscountState } from "./partner-referral";
+export type { FamilyMember, FamilyMemberInput } from "./family";
+export type {
+  FamilyMemberCardProps,
+  FamilyAddMemberFormProps,
+  FamilyMemberListProps,
+  FamilyInviteEmailFieldProps,
+  FamilyProfileChipsProps,
+} from "./ui/family";
 export type {
   PartnerReferralCodeSectionProps,
   PartnerDiscountHomeBannerProps,

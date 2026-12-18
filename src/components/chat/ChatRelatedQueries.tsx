@@ -1,8 +1,7 @@
 "use client";
 
 import { useI18nConstants } from "@/hooks/useT";
-import { CHAT_SCREEN } from "@/lib/constants/chat-screen";
-import { cn } from "@/lib/utils";
+import { CHAT_LAYOUT, CHAT_SCREEN } from "@/lib/constants/chat-screen";
 import type { ChatRelatedQueriesProps } from "@/types/ui/chat";
 
 export function ChatRelatedQueries({
@@ -15,33 +14,57 @@ export function ChatRelatedQueries({
   if (!visible || (!loading && queries.length === 0)) return null;
 
   return (
-    <section className="border-t border-black/10 bg-white/60 px-4 py-3 backdrop-blur-sm">
-      <p className="mb-2 text-center text-sm font-medium text-black/60">
+    <section className={CHAT_LAYOUT.relatedInlineWrap} aria-label={CS.relatedTitle}>
+      <p className={CHAT_LAYOUT.relatedInlineTitle}>
+        <SparkleIcon className={CHAT_LAYOUT.relatedTitleIcon} />
         {CS.relatedTitle}
       </p>
       {loading ? (
-        <div className="mx-auto flex max-w-md flex-col gap-2">
-          <div className="h-10 animate-pulse rounded-xl bg-black/5" />
-          <div className="h-10 animate-pulse rounded-xl bg-black/5" />
+        <div className={CHAT_LAYOUT.relatedInlineRow}>
+          <div className={CHAT_LAYOUT.relatedChipSkeleton} />
+          <div className={CHAT_LAYOUT.relatedChipSkeleton} />
         </div>
       ) : (
-        <ul className="mx-auto flex max-w-md flex-col gap-2">
+        <ul className={CHAT_LAYOUT.relatedInlineRow}>
           {queries.map((q) => (
             <li key={q}>
               <button
                 type="button"
                 onClick={() => onSelect(q)}
-                className={cn(
-                  "w-full rounded-xl border border-black/10 bg-white px-3 py-2.5",
-                  "text-left text-sm text-black/80 transition-colors hover:bg-[var(--color-home-screen-mint)]"
-                )}
+                className={CHAT_LAYOUT.relatedChip}
               >
-                {q}
+                <span className={CHAT_LAYOUT.relatedChipText}>{q}</span>
+                <ArrowIcon className={CHAT_LAYOUT.relatedChipIcon} />
               </button>
             </li>
           ))}
         </ul>
       )}
     </section>
+  );
+}
+
+function SparkleIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" />
+    </svg>
+  );
+}
+
+function ArrowIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
   );
 }

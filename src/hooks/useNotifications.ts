@@ -38,11 +38,23 @@ export function useNotifications(initialTab: NotificationTab = "general") {
     setLoading(true);
     setError(null);
     try {
-      const [generalRows, consultationRows, askRows] = await Promise.all([
-        fetchAppNotifications(),
-        fetchConsultationNotificationEvents(user.id, isAstrologer),
-        isAstrologer ? Promise.resolve([]) : fetchMyAskRequests(),
-      ]);
+      // Load tabs independently — one failing feed must not blank the others.
+      const [generalResult, consultationResult, askResult] =
+        await Promise.allSettled([
+          fetchAppNotifications(),
+          fetchConsultationNotificationEvents(user.id, isAstrologer),
+          isAstrologer ? Promise.resolve([]) : fetchMyAskRequests(),
+        ]);
+
+      const generalRows =
+        generalResult.status === "fulfilled" ? generalResult.value : [];
+      const consultationRows =
+        consultationResult.status === "fulfilled"
+          ? consultationResult.value
+          : [];
+      const askRows =
+        askResult.status === "fulfilled" ? askResult.value : [];
+
       setGeneral(generalRows);
       setConsultation(consultationRows);
       setAskRequests(
@@ -64,6 +76,13 @@ export function useNotifications(initialTab: NotificationTab = "general") {
           }))
       );
 
+      if (
+        generalResult.status === "rejected" &&
+        consultationResult.status === "rejected" &&
+        askResult.status === "rejected"
+      ) {
+        setError("loadFailed");
+      }
     } catch {
       setError("loadFailed");
     } finally {

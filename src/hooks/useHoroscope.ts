@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { useAppLanguage } from "@/contexts/AppLanguageProvider";
+import { useActiveCustomerId } from "@/hooks/useActiveCustomerId";
 import { useI18nConstants } from "@/hooks/useT";
 import { DOWNLOAD_FILENAMES } from "@/lib/constants";
 import {
@@ -40,6 +41,7 @@ export function useHoroscope() {
   const { version: languageVersion } = useAppLanguage();
   const H = useI18nConstants(HOROSCOPE_SCREEN);
   const { isAuthenticated } = useAuthStore();
+  const activeCustomerId = useActiveCustomerId();
   const [data, setData] = useState<HoroscopePayload | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +56,7 @@ export function useHoroscope() {
         setError(horoscopeErrorMessage(e));
       })
       .finally(() => setIsLoading(false));
-  }, [isAuthenticated]);
+  }, [isAuthenticated, activeCustomerId]);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -67,7 +69,7 @@ export function useHoroscope() {
     queueMicrotask(() => {
       load();
     });
-  }, [isAuthenticated, load, languageVersion]);
+  }, [isAuthenticated, load, languageVersion, activeCustomerId]);
 
   async function downloadPdf(): Promise<void> {
     try {

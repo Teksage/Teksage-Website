@@ -18,6 +18,7 @@ export const CHAT_LANDING_UI = {
   profileMenuSupport: "Support",
   profileMenuLanguage: "Language",
   profileMenuAllSettings: "View all settings",
+  profileMenuReferEarn: "Refer & Earn",
   profileMenuHeaderHint: "Manage your account",
   gettingStarted: "Getting Started",
   referralRewards: "Referral rewards",

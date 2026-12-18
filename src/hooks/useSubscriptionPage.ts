@@ -14,13 +14,41 @@ import { isPremiumProfileActivated } from "@/lib/subscription-activation-wait";
 import { isActiveAutoPaySubscription } from "@/lib/subscription-auto-pay";
 import { fetchProfileSettings } from "@/lib/services/settings-profile";
 import {
+  applyFamilyMemberPlanPrices,
   cancelAutoPaySubscription,
   fetchPremiumPlans,
 } from "@/lib/services/settings-subscription";
 import type { SubscriptionPlan } from "@/types/settings";
+import type { PartnerDiscountState } from "@/types/partner-referral";
+import { fetchPartnerMyDiscount } from "@/lib/services/partner-discount-api";
+import { friendWelcomePct } from "@/lib/partner-discount";
 
 function planPrice(plan: SubscriptionPlan, currency: "INR" | "USD"): number {
   return currency === "INR" ? plan.localPlanPrice : plan.foreignPlanPrice;
+}
+
+function normalizeTenureUnit(unit: string | undefined | null): string {
+  return (unit ?? "").trim().toLowerCase().replace(/s$/, "");
+}
+
+/**
+ * True when `plan` is the plan the profile is already on: the same catalog id,
+ * or the same length (e.g. a member on the ₹49 family 1-month plan must not be
+ * offered the regular 1-month plan as an "upgrade").
+ */
+function isCurrentPlan(
+  plan: SubscriptionPlan,
+  currentPlanId: number | null,
+  currentTenureValue: number | null,
+  currentTenureUnit: string | null
+): boolean {
+  if (currentPlanId != null && plan.planId === currentPlanId) return true;
+  if (currentTenureValue == null || !currentTenureUnit) return false;
+  return (
+    plan.tenureValue === currentTenureValue &&
+    normalizeTenureUnit(plan.tenureCount) ===
+      normalizeTenureUnit(currentTenureUnit)
+  );
 }
 
 function planOriginalPrice(
@@ -30,11 +58,15 @@ function planOriginalPrice(
   if (currency !== "INR") return null;
   if (plan.tenureValue !== 1) return null;
   const current = Math.round(plan.localPlanPrice);
+  // Family cheap 1m (₹49) — no primary MRP strike-through.
   if (current !== SETTINGS_SUBSCRIPTION_MONTHLY_INR.introPrice) return null;
   return SETTINGS_SUBSCRIPTION_MONTHLY_INR.originalPrice;
 }
 
-export function useSubscriptionPage(currency: "INR" | "USD") {
+export function useSubscriptionPage(
+  currency: "INR" | "USD",
+  relatedProfileId: number | null = null
+) {
   const SUB = useI18nConstants(SETTINGS_SUBSCRIPTIONS_COPY);
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [currentPlanId, setCurrentPlanId] = useState<number | null>(null);
@@ -50,12 +82,55 @@ export function useSubscriptionPage(currency: "INR" | "USD") {
   const [isAutoPayActive, setIsAutoPayActive] = useState(false);
   const [nextBillingDate, setNextBillingDate] = useState<string | undefined>();
   const [activatingPremium, setActivatingPremium] = useState(false);
+  const [discount, setDiscount] = useState<PartnerDiscountState | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPartnerMyDiscount()
+      .then((d) => {
+        if (!cancelled) setDiscount(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /** Friend-referral first-month price (e.g. ₹99 → ₹49) for display only. */
+  const welcomePrice = useCallback(
+    (p: SubscriptionPlan): number | null => {
+      const base = planPrice(p, currency);
+      const pct = friendWelcomePct(
+        discount,
+        p.planId,
+        base,
+        currency,
+        relatedProfileId
+      );
+      if (pct <= 0) return null;
+      return Math.max(0, Math.round(base * (1 - pct / 100)));
+    },
+    [discount, currency, relatedProfileId]
+  );
 
   const loadSettings = useCallback(async () => {
-    const [settings, catalog] = await Promise.all([
+    const [settingsResult, catalogResult] = await Promise.allSettled([
       fetchProfileSettings(),
       fetchPremiumPlans(),
     ]);
+    if (settingsResult.status !== "fulfilled") {
+      throw settingsResult.reason instanceof Error
+        ? settingsResult.reason
+        : new Error("profile_settings_failed");
+    }
+    const settings = settingsResult.value;
+    const catalog =
+      catalogResult.status === "fulfilled" ? catalogResult.value : [];
+    if (catalogResult.status !== "fulfilled" && catalog.length === 0) {
+      throw catalogResult.reason instanceof Error
+        ? catalogResult.reason
+        : new Error("catalog_failed");
+    }
     setIsPremium(settings.isPremium);
     setCurrentPlanId(settings.subscription?.planId ?? null);
     setIsAutoPayActive(isActiveAutoPaySubscription(settings.subscription));
@@ -94,13 +169,29 @@ export function useSubscriptionPage(currency: "INR" | "USD") {
       setDaysLeft(Math.ceil(remaining));
       setProgress(Math.max(0, Math.min(1, 1 - elapsed / total)));
     }
-    const sorted = [...catalog].sort(
+    let pricedCatalog = catalog;
+    if (relatedProfileId && relatedProfileId > 0) {
+      pricedCatalog = await applyFamilyMemberPlanPrices(
+        catalog,
+        currency,
+        relatedProfileId
+      );
+    }
+    const sorted = [...pricedCatalog].sort(
       (a, b) => planPrice(a, currency) - planPrice(b, currency)
     );
     setPlans(sorted);
     const list =
       settings.isPremium && settings.subscription?.planId != null
-        ? sorted.filter((p) => p.planId !== settings.subscription?.planId)
+        ? sorted.filter(
+            (p) =>
+              !isCurrentPlan(
+                p,
+                settings.subscription?.planId ?? null,
+                pd?.tenureValue ?? null,
+                pd?.tenureCount ?? null
+              )
+          )
         : sorted;
     const higher = list.filter((p) => planPrice(p, currency) > price);
     const pickFrom = higher.length > 0 ? higher : list;
@@ -109,12 +200,13 @@ export function useSubscriptionPage(currency: "INR" | "USD") {
       setSelectedId(mid?.planId ?? pickFrom[0].planId);
     }
     return settings;
-  }, [currency]);
+  }, [currency, relatedProfileId]);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
+        setError(null);
         const settings = await loadSettings();
         if (isPremiumProfileActivated(settings)) {
           clearSubscriptionActivating();
@@ -163,8 +255,10 @@ export function useSubscriptionPage(currency: "INR" | "USD") {
 
   const pickerPlans = useMemo(() => {
     if (!isPremium || currentPlanId == null) return sortedPlans;
-    return sortedPlans.filter((p) => p.planId !== currentPlanId);
-  }, [sortedPlans, isPremium, currentPlanId]);
+    return sortedPlans.filter(
+      (p) => !isCurrentPlan(p, currentPlanId, tenureValue, tenureUnit)
+    );
+  }, [sortedPlans, isPremium, currentPlanId, tenureValue, tenureUnit]);
 
   const hasUpgradePath = useMemo(
     () => pickerPlans.some((p) => planPrice(p, currency) > currentPrice),
@@ -206,8 +300,11 @@ export function useSubscriptionPage(currency: "INR" | "USD") {
     showUpgradeBtn,
     loading,
     error,
-    planPrice: (p: SubscriptionPlan) => planPrice(p, currency),
-    planOriginalPrice: (p: SubscriptionPlan) => planOriginalPrice(p, currency),
+    planPrice: (p: SubscriptionPlan) => welcomePrice(p) ?? planPrice(p, currency),
+    planOriginalPrice: (p: SubscriptionPlan) =>
+      welcomePrice(p) != null
+        ? planPrice(p, currency)
+        : planOriginalPrice(p, currency),
     isAutoPayActive,
     nextBillingDate,
     cancelAutoPay,

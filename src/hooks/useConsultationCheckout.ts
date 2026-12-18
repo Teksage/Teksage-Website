@@ -53,6 +53,8 @@ export function useConsultationCheckout(astrologerId: number) {
   const [error, setError] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
   const [focusTopics, setFocusTopics] = useState<string[]>([]);
+  const [useAccountInviteEmail, setUseAccountInviteEmail] = useState(true);
+  const [inviteEmail, setInviteEmail] = useState("");
 
   useEffect(() => {
     const stored = readConsultationDraft();
@@ -143,6 +145,9 @@ export function useConsultationCheckout(astrologerId: number) {
 
   async function onPay() {
     if (!draft || !pricing) return;
+    const resolvedInvite = useAccountInviteEmail
+      ? user?.email ?? null
+      : inviteEmail.trim() || null;
     await runConsultationCheckoutPayment({
       draft: {
         ...draft,
@@ -155,6 +160,7 @@ export function useConsultationCheckout(astrologerId: number) {
       shareHoroscope,
       userEmail: user?.email,
       userMobile: user?.mobile,
+      inviteEmail: resolvedInvite,
       loadErrorLabel: C.loadError,
       shareHoroscopeRequiredLabel: C.shareHoroscopeRequired,
       router,
@@ -192,6 +198,11 @@ export function useConsultationCheckout(astrologerId: number) {
     busy,
     error,
     currency,
+    useAccountInviteEmail,
+    inviteEmail,
+    accountEmail: user?.email ?? "",
+    setUseAccountInviteEmail,
+    setInviteEmail,
     setQuestion,
     toggleFocus,
     onCouponChange,

@@ -76,7 +76,10 @@ export interface ProfileSettingsPayload {
   notificationPrefs: NotificationPrefs | null;
   subscription: UserSubscriptionSnapshot | null;
   planDetails: PlanDetailsSnapshot | null;
+  /** Premium for the active chip (primary or family member). */
   isPremium: boolean;
+  /** Primary account Premium — used for family create / account gates. */
+  primaryHasPremium: boolean;
 }
 
 export interface RazorpayOrderPayload {

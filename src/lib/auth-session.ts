@@ -9,6 +9,8 @@ const AUTH_LOCAL_STORAGE_KEYS = [
   STORAGE_KEYS.authToken,
   STORAGE_KEYS.refreshToken,
   STORAGE_KEYS.authStore,
+  STORAGE_KEYS.activeCustomerId,
+  STORAGE_KEYS.activeProfileMeta,
 ] as const;
 
 /** Clears auth tokens, cookie, persisted Zustand session, and legacy keys. */

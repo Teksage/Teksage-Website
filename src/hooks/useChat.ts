@@ -320,7 +320,9 @@ export function useChat({ enabled, styleFormat, avatarIndex }: UseChatOptions) {
           userInitialsFromProfile(profile.firstName, profile.lastName, profile.name)
         );
         setChatLanguage(profile.chatLanguages?.toLowerCase() || CHAT_DEFAULTS.language);
-        setIsPrime(pref.isPrimeCustomer);
+        // Gate chat by active-chip Premium (profile settings), not primary maintain_history.
+        const status = (settings.subscription?.planStatus ?? "").trim().toLowerCase();
+        setIsPrime(Boolean(settings.isPremium && status !== "expired"));
         setMessageCount(pref.chatCountLast7Days);
         setMaintainHistory(pref.maintainHistory);
         setPlanStatus(settings.subscription?.planStatus ?? "");

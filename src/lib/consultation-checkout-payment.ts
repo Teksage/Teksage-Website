@@ -1,6 +1,7 @@
 import { CONSULTATION_CHECKOUT_SCREEN } from "@/lib/constants/consultation-checkout";
 import { ROUTES } from "@/lib/constants";
 import { APP_SNACKBAR_MESSAGES } from "@/lib/constants/app-snackbar";
+import { getActiveProfileMeta } from "@/lib/active-profile";
 import { assertConsultationCurrency, type ConsultationCurrency } from "@/lib/consultation-currency";
 import { consultationBookPaymentAmount } from "@/lib/consultation-pricing";
 import {
@@ -29,6 +30,7 @@ type PayParams = {
   shareHoroscope: boolean;
   userEmail?: string | null;
   userMobile?: string | null;
+  inviteEmail?: string | null;
   loadErrorLabel: string;
   shareHoroscopeRequiredLabel: string;
   router: AppRouterInstance;
@@ -45,6 +47,7 @@ export async function runConsultationCheckoutPayment({
   shareHoroscope,
   userEmail,
   userMobile,
+  inviteEmail,
   loadErrorLabel,
   shareHoroscopeRequiredLabel,
   router,
@@ -63,6 +66,9 @@ export async function runConsultationCheckoutPayment({
 
   try {
     const paymentAmount = consultationBookPaymentAmount(pricing);
+    const resolvedInvite =
+      (inviteEmail || userEmail || "").trim() || null;
+    const relatedProfileId = getActiveProfileMeta()?.relatedProfileId ?? null;
     const order = await bookConsultation({
       start_datetime: draft.slotStart,
       end_datetime: draft.slotEnd,
@@ -73,6 +79,9 @@ export async function runConsultationCheckoutPayment({
       payment_amount: paymentAmount,
       currency,
       coupon_id: appliedCouponId,
+      invite_email: resolvedInvite,
+      related_profile_id:
+        relatedProfileId && relatedProfileId > 0 ? relatedProfileId : null,
     });
 
     await openRazorpayCheckout({

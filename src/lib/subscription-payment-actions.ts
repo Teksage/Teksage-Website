@@ -18,13 +18,22 @@ export async function paySubscriptionOneTime(options: {
   plan: SubscriptionPlan;
   totals: PaymentTotals;
   currency: "INR" | "USD";
+  relatedProfileId?: number | null;
   prefill?: PayPrefill;
   onBusyChange: (busy: boolean) => void;
   onError: (message: string) => void;
   onSuccess: () => void | Promise<void>;
 }): Promise<void> {
-  const { plan, totals, currency, prefill, onBusyChange, onError, onSuccess } =
-    options;
+  const {
+    plan,
+    totals,
+    currency,
+    relatedProfileId,
+    prefill,
+    onBusyChange,
+    onError,
+    onSuccess,
+  } = options;
   onBusyChange(true);
   const baseAmount = totals.planCost - totals.discount;
   try {
@@ -33,6 +42,7 @@ export async function paySubscriptionOneTime(options: {
       paymentAmount: baseAmount,
       currency,
       couponId: totals.couponId || null,
+      relatedProfileId,
     });
     const orderCurrency = assertConsultationCurrency(order.currency, currency);
     await openRazorpayCheckout({
@@ -69,17 +79,27 @@ export async function paySubscriptionOneTime(options: {
 export async function paySubscriptionAutoRenew(options: {
   plan: SubscriptionPlan;
   currency: "INR" | "USD";
+  relatedProfileId?: number | null;
   prefill?: PayPrefill;
   onBusyChange: (busy: boolean) => void;
   onError: (message: string) => void;
   onSuccess: () => void | Promise<void>;
 }): Promise<void> {
-  const { plan, currency, prefill, onBusyChange, onError, onSuccess } = options;
+  const {
+    plan,
+    currency,
+    relatedProfileId,
+    prefill,
+    onBusyChange,
+    onError,
+    onSuccess,
+  } = options;
   onBusyChange(true);
   try {
     const init = await initiateAutoPaySubscription({
       planId: plan.planId,
       currency,
+      relatedProfileId,
     });
     await openRazorpaySubscriptionCheckout({
       key: init.key,

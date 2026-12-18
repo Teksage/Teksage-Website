@@ -2,10 +2,11 @@ import type { SubscriptionPlan } from "@/types/settings";
 
 /** Mirrors Flutter `durationValue` + pluralized `durationUnit`. */
 export function planDurationText(plan: SubscriptionPlan): string {
-  const unit = plan.tenureCount;
-  if (plan.tenureValue === 1) return `${plan.tenureValue} ${unit}`;
-  if (/s$/i.test(unit.trim())) return `${plan.tenureValue} ${unit}`;
-  return `${plan.tenureValue} ${unit}s`;
+  const trimmed = plan.tenureCount.trim();
+  const base = trimmed.length > 1 ? trimmed.replace(/s$/i, "") : trimmed;
+  return plan.tenureValue === 1
+    ? `${plan.tenureValue} ${base}`
+    : `${plan.tenureValue} ${base}s`;
 }
 
 export function currentPlanTenureLine(
@@ -13,9 +14,9 @@ export function currentPlanTenureLine(
   tenureUnit: string,
   planWord: string
 ): string {
-  const unit =
-    tenureValue !== 1 && tenureUnit.toLowerCase() === "month"
-      ? "months"
-      : tenureUnit;
+  // Catalog may store "month" or "months" (family ₹49 plan).
+  const trimmed = tenureUnit.trim();
+  const base = trimmed.length > 1 ? trimmed.replace(/s$/i, "") : trimmed;
+  const unit = tenureValue === 1 ? base : `${base}s`;
   return `${tenureValue} ${unit} ${planWord}`;
 }

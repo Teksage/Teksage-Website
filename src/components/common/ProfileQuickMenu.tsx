@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useIsMemberActive } from "@/components/family/PrimaryOnlyGuard";
 import { useI18nConstants } from "@/hooks/useT";
 import { CHAT_LANDING_UI } from "@/lib/constants/chat-landing-ui";
 import {
@@ -10,6 +11,7 @@ import {
   PROFILE_QUICK_MENU_SETTINGS,
   PROFILE_QUICK_MENU_UI as UI,
 } from "@/lib/constants/profile-quick-menu-ui";
+import { ROUTES } from "@/lib/constants/routes";
 import { cn } from "@/lib/utils";
 import type { ProfileQuickMenuProps } from "@/types/ui/profile-quick-menu";
 
@@ -20,6 +22,14 @@ export function ProfileQuickMenu({
   className,
 }: ProfileQuickMenuProps) {
   const copy = useI18nConstants(CHAT_LANDING_UI);
+  const memberActive = useIsMemberActive();
+  const links = memberActive
+    ? PROFILE_QUICK_MENU_LINKS.filter(
+        (item) =>
+          item.href !== ROUTES.whatsappUpdates &&
+          item.href !== `${ROUTES.settings}/refer-earn`,
+      )
+    : PROFILE_QUICK_MENU_LINKS;
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -59,7 +69,7 @@ export function ProfileQuickMenu({
           </div>
 
           <div className={UI.list}>
-            {PROFILE_QUICK_MENU_LINKS.map((item) => (
+            {links.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}

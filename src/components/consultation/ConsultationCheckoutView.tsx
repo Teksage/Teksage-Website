@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useI18nConstants, useT } from "@/hooks/useT";
 import { LoadingOverlay } from "@/components/common/LoadingOverlay";
+import { FamilyInviteEmailField } from "@/components/family/FamilyInviteEmailField";
 import { ConsultationCheckoutDetailsPanel } from "@/components/consultation/ConsultationCheckoutDetailsPanel";
 import { ConsultationCheckoutPaymentPanel } from "@/components/consultation/ConsultationCheckoutPaymentPanel";
 import { ConsultationCheckoutStepIndicator } from "@/components/consultation/ConsultationCheckoutStepIndicator";
@@ -84,6 +85,20 @@ export function ConsultationCheckoutView({ astrologerId }: Props) {
                 rasi: CB.rasi,
                 nakshatram: CB.nakshatram,
               }}
+              inviteEmailSlot={
+                <FamilyInviteEmailField
+                  useAccountEmail={checkout.useAccountInviteEmail}
+                  inviteEmail={checkout.inviteEmail}
+                  accountEmail={checkout.accountEmail}
+                  onUseAccountEmail={() =>
+                    checkout.setUseAccountInviteEmail(true)
+                  }
+                  onUseOtherEmail={() =>
+                    checkout.setUseAccountInviteEmail(false)
+                  }
+                  onInviteEmailChange={checkout.setInviteEmail}
+                />
+              }
               onToggleFocus={checkout.toggleFocus}
               onQuestionChange={checkout.setQuestion}
               onChangeAstrologer={() => router.push(consultationAstrologerPath(astrologerId))}

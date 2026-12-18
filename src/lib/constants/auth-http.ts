@@ -2,6 +2,7 @@
 
 export const AUTH_HTTP_HEADERS = {
   clientPlatform: "X-Client-Platform",
+  activeCustomerId: "X-Active-Customer-Id",
 } as const;
 
 export const AUTH_CLIENT_PLATFORM = {

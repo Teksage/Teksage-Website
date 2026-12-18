@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "oystro": {
+      "args": [
+        "mcp"
+      ],
+      "command": "oystro"
+    }
+  }
+}

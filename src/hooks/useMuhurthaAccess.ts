@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePremiumAccess } from "@/hooks/usePremiumAccess";
 import { useAuthStore } from "@/store/auth.store";
 import { fetchProfile } from "@/lib/services/profile";
 
@@ -10,7 +11,8 @@ function profileComplete(user: ReturnType<typeof useAuthStore.getState>["user"])
 
 export function useMuhurthaAccess() {
   const { user, isAuthenticated } = useAuthStore();
-  const isPremium = Boolean(user?.isPremium);
+  const { hasPremiumAccess, loading: premiumLoading } = usePremiumAccess();
+  const isPremium = hasPremiumAccess;
   const hasProfile = profileComplete(user);
   const [isHydratingProfile, setIsHydratingProfile] = useState(false);
   const hydratedForUserRef = useRef<string | null>(null);
@@ -54,14 +56,15 @@ export function useMuhurthaAccess() {
     };
   }, [isAuthenticated, user?.id, hasProfile]);
 
-  const maySearch = isAuthenticated && isPremium && hasProfile;
+  const maySearch =
+    isAuthenticated && !premiumLoading && isPremium && hasProfile;
 
   return {
     user,
     isAuthenticated,
     isPremium,
     hasProfile,
-    isHydratingProfile,
+    isHydratingProfile: isHydratingProfile || premiumLoading,
     maySearch,
   };
 }

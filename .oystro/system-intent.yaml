@@ -1,0 +1,147 @@
+# System Intent Model
+# Copy to .oystro/system-intent.yaml and fill in.
+# Every value carries a confidence tag: stated | observed | assumed | derived | open
+# See the system-intent skill for layer definitions and rules.
+
+system:
+  name: ""
+  one_liner: ""                # tag: 
+  kind: application            # program|application|system|platform|module|library|framework|feature|cr|bug (decide first)
+  mode: greenfield             # greenfield | feature | bugfix | analyze
+  status: draft                # draft | confirmed | building | shipped
+  level: S                     # S | M | L, computed from level_inputs; never chosen
+  level_inputs: []             # money, pii, public_contract, migration, multi_tenant, compliance, kind
+  level_rationale: ""
+
+probe:                         # one entry per question, in order. See the skill.
+  - id: Q-01
+    round: 1
+    question: ""
+    default: ""
+    answer: ""                 # the owner's verbatim words
+    tag: stated
+    updated: []                # model slots this answer changed
+    status: open               # answered | open
+    blocking: false            # true only when the answer changes what you build
+
+intent:
+  problem: ""                  # tag: 
+  goals:                       # one traceable record per goal
+    - id: G-01
+      normalized: ""
+      provenance: stated
+  success_criteria: []         # tag: 
+  non_goals: []                # tag: 
+
+actors:                        # for each: goal, veto, conflicts
+  intent_holder: []            # acceptable names for the holder: waivers match one exactly. One person may have several ("the owner", "kk", a login); wins ties. The why goes in the interview.
+  operators: []                # who runs it / gets paged
+  consumers: []                # users + downstream systems
+  dependencies: []             # upstream systems whose SLA becomes a constraint
+  governors: []                # regulator, auditor, security, DPO
+  adversaries: []              # who would abuse it
+  maintainers: []              # who evolves it
+  wins_on_conflict: ""         # whose intent takes precedence
+
+context:
+  in_scope: []                 # tag: 
+  out_of_scope: []             # tag: 
+  environment: ""              # tag:   cli|web|service|batch|embedded|library|mobile
+  upstream: []                 # tag: 
+  downstream: []               # tag: 
+
+behavior:
+  capabilities: []             # tag:   verb phrases
+  requirements:                # one traceable record per requirement
+    - id: R-01               # every requirement traces to a goal: goal_ref: G-01
+      goal_ref: G-01
+      normalized: ""           # your form: The system must ...
+      verbatim: ""             # the user's exact words (do not paraphrase)
+      source: ""               # where it came from: message, call, issue, file:line + date
+      provenance: stated       # stated | observed | assumed | derived
+      verification: ""         # the check that proves it
+  journeys: []                 # tag:   ordered steps
+  edge_cases: []               # tag: 
+  state_transitions: []        # tag: 
+
+domain:
+  entities:                    # tag: 
+    - name: ""
+      notes: ""
+  invariants: []               # tag:   rules that must always hold
+  business_rules: []           # tag: 
+  vocabulary: {}               # tag: 
+
+data:
+  models: []                   # tag: 
+  source_of_truth: ""          # tag: 
+  lifecycle: ""                # tag: 
+  retention: ""                # tag: 
+  sensitivity: ""              # tag:   public|internal|pii|secret
+  consistency: ""              # tag:   strong|eventual|<per-slot>
+
+interfaces:
+  ui: ""                       # tag: 
+  apis: []                     # tag: 
+  events: []                   # tag: 
+  integration_contracts: []    # tag: 
+
+structure:
+  components: []               # tag: 
+  dependencies: []             # tag: 
+  style: ""                    # tag:   monolith|modular-monolith|services|library|pipeline|plugin
+  deployment_units: []         # tag: 
+
+qualities:                     # tag:   targets, not adjectives
+  performance: ""
+  scalability: ""
+  availability: ""
+  reliability: ""
+  security: ""
+  privacy: ""
+  cost: ""
+  usability: ""
+  maintainability: ""
+
+constraints:
+  stack: []                    # tag: 
+  deadline: ""                 # tag: 
+  budget: ""                   # tag: 
+  compliance: []               # tag: 
+  team: ""                     # tag: 
+  existing_systems: []         # tag: 
+
+operations:
+  deploy: ""                   # tag: 
+  observability: []            # tag: 
+  failure_modes: []            # tag: 
+  support: ""                  # tag: 
+
+evolution:
+  extension_points: []         # tag: 
+  versioning: ""               # tag: 
+  migration: ""                # tag: 
+
+registers:
+  assumptions:
+    - text: ""
+      confidence: medium       # low|medium|high
+      impact_if_wrong: ""
+      slot: ""                 # which layer.slot it fills
+  open_questions:
+    - question: ""
+      why_it_matters: ""
+      blocking: false
+      proposed_default: ""
+  decisions:
+    - id: D1
+      date: ""
+      choice: ""
+      alternatives: []
+      rationale: ""
+      status: proposed         # proposed|accepted|superseded
+  risks:
+    - text: ""
+      likelihood: medium       # low|medium|high
+      impact: medium
+      mitigation: ""

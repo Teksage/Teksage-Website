@@ -1,3 +1,4 @@
+import { getActiveCustomerId } from "@/lib/active-profile";
 import { API_ENDPOINTS } from "@/lib/constants/api";
 import {
   YEARLY_2027_PROMO_STORAGE_KEY,
@@ -9,6 +10,10 @@ import type {
   Yearly2027PromoStatus,
   Yearly2027Scores,
 } from "@/types/yearly-2027-promo";
+
+function promoDismissStorageKey(customerId = getActiveCustomerId()): string {
+  return `${YEARLY_2027_PROMO_STORAGE_KEY}:${customerId || 0}`;
+}
 
 type ApiScores = {
   career?: number;
@@ -71,11 +76,19 @@ export async function dismissYearly2027Promo(): Promise<Yearly2027PromoStatus> {
 export function readPromoHiddenLocal(): string | null {
   if (typeof window === "undefined") return null;
   try {
+    const scoped = window.localStorage.getItem(promoDismissStorageKey());
+    if (scoped) return scoped;
+    // Migrate legacy account-wide keys only for the primary chip.
+    if (getActiveCustomerId() > 0) return null;
     const current = window.localStorage.getItem(YEARLY_2027_PROMO_STORAGE_KEY);
-    if (current) return current;
+    if (current) {
+      window.localStorage.setItem(promoDismissStorageKey(0), current);
+      window.localStorage.removeItem(YEARLY_2027_PROMO_STORAGE_KEY);
+      return current;
+    }
     const legacy = window.localStorage.getItem(YEARLY_2027_PROMO_STORAGE_KEY_LEGACY);
     if (legacy) {
-      window.localStorage.setItem(YEARLY_2027_PROMO_STORAGE_KEY, legacy);
+      window.localStorage.setItem(promoDismissStorageKey(0), legacy);
       window.localStorage.removeItem(YEARLY_2027_PROMO_STORAGE_KEY_LEGACY);
       return legacy;
     }
@@ -88,7 +101,8 @@ export function readPromoHiddenLocal(): string | null {
 export function writePromoHiddenLocal(isoDate: string): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(YEARLY_2027_PROMO_STORAGE_KEY, isoDate);
+    window.localStorage.setItem(promoDismissStorageKey(), isoDate);
+    window.localStorage.removeItem(YEARLY_2027_PROMO_STORAGE_KEY);
     window.localStorage.removeItem(YEARLY_2027_PROMO_STORAGE_KEY_LEGACY);
   } catch {
     /* ignore quota */
@@ -98,8 +112,11 @@ export function writePromoHiddenLocal(isoDate: string): void {
 export function clearPromoHiddenLocal(): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(YEARLY_2027_PROMO_STORAGE_KEY);
-    window.localStorage.removeItem(YEARLY_2027_PROMO_STORAGE_KEY_LEGACY);
+    window.localStorage.removeItem(promoDismissStorageKey());
+    if (getActiveCustomerId() <= 0) {
+      window.localStorage.removeItem(YEARLY_2027_PROMO_STORAGE_KEY);
+      window.localStorage.removeItem(YEARLY_2027_PROMO_STORAGE_KEY_LEGACY);
+    }
   } catch {
     /* ignore */
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useActiveCustomerId } from "@/hooks/useActiveCustomerId";
 import { useAuthStore } from "@/store/auth.store";
 import {
   fetchDivisionalCharts,
@@ -36,6 +37,7 @@ function errorMsg(err: unknown): string {
 
 export function useFullHoroscope() {
   const { isAuthenticated } = useAuthStore();
+  const activeCustomerId = useActiveCustomerId();
 
   const [charts, setCharts] = useState<FullHoroscopeSection<DivisionalChart[]>>(makeSection);
   const [dasa, setDasa] = useState<FullHoroscopeSection<DasaPayload>>(makeSection);
@@ -74,12 +76,12 @@ export function useFullHoroscope() {
       setBhavaPosition({ data: r5.status === "fulfilled" ? r5.value : null, isLoading: false, error: r5.status === "rejected" ? errorMsg(r5.reason) : null });
       setPlanetaryPosition({ data: r6.status === "fulfilled" ? r6.value : null, isLoading: false, error: r6.status === "rejected" ? errorMsg(r6.reason) : null });
     });
-  }, [isAuthenticated]);
+  }, [isAuthenticated, activeCustomerId]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
     queueMicrotask(load);
-  }, [isAuthenticated, load]);
+  }, [isAuthenticated, load, activeCustomerId]);
 
   const isAnyLoading =
     charts.isLoading || dasa.isLoading || ashtaVarga.isLoading ||

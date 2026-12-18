@@ -7,6 +7,8 @@ export type SubscriptionCheckoutSession = {
   planId: number;
   currency: "INR" | "USD";
   autoPay?: boolean;
+  /** Family member `related_profiles.id` when buying for that chip. */
+  relatedProfileId?: number | null;
 };
 
 export function writeSubscriptionCheckout(session: SubscriptionCheckoutSession): void {

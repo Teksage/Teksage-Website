@@ -26,6 +26,7 @@ import {
   redirectHomeFromProtectedIfNeeded,
 } from "@/lib/auth-session";
 import { setAuthCookie } from "@/lib/auth-cookie";
+import { getActiveCustomerId } from "@/lib/active-profile";
 import { getPublicApiBaseUrl } from "@/lib/env";
 import { HTTP_TIMEOUTS } from "@/lib/constants/http-timeouts";
 import { getStoredAppLanguageName } from "@/lib/settings-language-storage";
@@ -52,6 +53,19 @@ http.interceptors.request.use((config) => {
       config.headers["X-Timezone"] = tz;
     }
     config.headers.response_language = getStoredAppLanguageName();
+    const activeCustomerId = getActiveCustomerId();
+    if (activeCustomerId > 0) {
+      config.headers[AUTH_HTTP_HEADERS.activeCustomerId] =
+        String(activeCustomerId);
+    } else {
+      if (typeof config.headers.delete === "function") {
+        config.headers.delete(AUTH_HTTP_HEADERS.activeCustomerId);
+      } else {
+        delete (config.headers as Record<string, unknown>)[
+          AUTH_HTTP_HEADERS.activeCustomerId
+        ];
+      }
+    }
   }
   // FormData must use browser multipart boundary — never force application/json.
   if (typeof FormData !== "undefined" && config.data instanceof FormData) {

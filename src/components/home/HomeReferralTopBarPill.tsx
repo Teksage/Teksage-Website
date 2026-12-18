@@ -20,6 +20,7 @@ import {
   partnerBannerShowTimer,
 } from "@/lib/partner-discount-banner";
 import { cn } from "@/lib/utils";
+import { useIsMemberActive } from "@/components/family/PrimaryOnlyGuard";
 
 function statusChipClass(
   label: string,
@@ -47,6 +48,9 @@ function HoverRowChip({
     statusInactive: string;
   };
 }) {
+  if (row.kind === "text" && row.text) {
+    return <span className={L.chipPct}>{row.text}</span>;
+  }
   if (row.kind === "pct" && row.pct != null) {
     const pct = formatPartnerPctOff(row.pct, pctTemplate);
     return pct ? <span className={L.chipPct}>{pct}</span> : null;
@@ -69,6 +73,8 @@ export function HomeReferralTopBarPill({
   const copy = useI18nConstants(PARTNER_REFERRAL_UI);
   const discount = useLivePartnerDiscount(initialDiscount);
   const [hoverOpen, setHoverOpen] = useState(false);
+  // Referral rewards belong to the account holder.
+  const memberActive = useIsMemberActive();
   const showTimer =
     Boolean(discount?.hasDiscount) &&
     discount != null &&
@@ -85,6 +91,8 @@ export function HomeReferralTopBarPill({
         used: copy.statusUsed,
         expired: copy.statusExpired,
         inactive: copy.statusInactive,
+        welcomeLabel: copy.welcomeLabel,
+        welcomeOff: copy.welcomeOff,
       })
     : [];
 
@@ -93,6 +101,8 @@ export function HomeReferralTopBarPill({
     statusExpired: copy.statusExpired,
     statusInactive: copy.statusInactive,
   };
+
+  if (memberActive) return null;
 
   return (
     <div

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAppLanguage } from "@/contexts/AppLanguageProvider";
+import { useActiveCustomerId } from "@/hooks/useActiveCustomerId";
 import {
   filterAuspiciousSlots,
   formatSidebarAuspiciousTime,
@@ -28,6 +29,7 @@ function profileSignature(user: ReturnType<typeof useAuthStore.getState>["user"]
 export function useSidebarPanchangTiming() {
   const { version: languageVersion } = useAppLanguage();
   const { user, isAuthenticated } = useAuthStore();
+  const activeCustomerId = useActiveCustomerId();
   const isPremium = Boolean(user?.isPremium);
   const signature = profileSignature(user);
 
@@ -41,7 +43,7 @@ export function useSidebarPanchangTiming() {
       .then((payload) => setPanchang(payload.panchang))
       .catch(() => setPanchang(null))
       .finally(() => setIsLoading(false));
-  }, [isAuthenticated]);
+  }, [isAuthenticated, activeCustomerId]);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -49,7 +51,7 @@ export function useSidebarPanchangTiming() {
       return;
     }
     queueMicrotask(() => load());
-  }, [isAuthenticated, load, languageVersion, signature]);
+  }, [isAuthenticated, load, languageVersion, signature, activeCustomerId]);
 
   return {
     isAuthenticated,

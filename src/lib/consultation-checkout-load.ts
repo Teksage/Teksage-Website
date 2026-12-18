@@ -13,7 +13,7 @@ import {
 import { initialConsultationPricing } from "@/lib/consultation-pricing";
 import {
   PARTNER_CHECKOUT_CODE,
-  partnerConsultPct,
+  partnerConsultPctForFee,
 } from "@/lib/partner-discount";
 import { fetchAstrologerDetail } from "@/lib/services/consultation";
 import { fetchPartnerMyDiscount } from "@/lib/services/partner-discount-api";
@@ -65,7 +65,19 @@ export async function loadConsultationCheckoutData(
     fetchPartnerMyDiscount().catch(() => null),
   ]);
   const fee = consultationFeeForAstrologer(detail.astrologer, currency);
-  const partnerPct = partnerConsultPct(liveDiscount ?? userProfile.partnerDiscount);
+  const durationMinutes =
+    draft.slotStart && draft.slotEnd
+      ? Math.round(
+          (new Date(draft.slotEnd).getTime() - new Date(draft.slotStart).getTime()) /
+            60000
+        )
+      : undefined;
+  const partnerPct = partnerConsultPctForFee(
+    liveDiscount ?? userProfile.partnerDiscount,
+    fee,
+    currency,
+    durationMinutes
+  );
   const pricing = initialConsultationPricing(fee, currency, partnerPct);
   const astrologerLanguages = detail.astrologer.languages
     .map((language) => language.trim())

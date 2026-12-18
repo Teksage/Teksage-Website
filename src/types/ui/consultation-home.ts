@@ -2,6 +2,7 @@ import type { ConsultationHubTab } from "@/lib/constants/consultation-routes";
 import type { ConsultationLanguageOption } from "@/lib/constants/consultation-languages";
 import type {
   ConsultationAstrologer,
+  ConsultationSlotAvailability,
   ConsultationUserEvent,
 } from "@/types/consultation";
 
@@ -16,6 +17,12 @@ export interface ConsultationHubAstroCardProps {
   astrologer: ConsultationAstrologer;
   currency: "INR" | "USD";
   href: string;
+}
+
+export interface ConsultationSlotBadgeProps {
+  availability: ConsultationSlotAvailability;
+  todayOpenSlots?: number | null;
+  className?: string;
 }
 
 export interface ConsultationLanguageFilterProps {
