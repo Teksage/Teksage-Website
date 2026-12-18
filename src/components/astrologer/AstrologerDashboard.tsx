@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { AstrologerSlotStatusCard } from "@/components/astrologer/AstrologerSlotStatusCard";
 import { ConsultationBanner } from "@/components/home/ConsultationBanner";
 import { useI18nConstants } from "@/hooks/useT";
 import { ASTRO_PORTAL_UI, ASTRO_PORTAL_COLORS } from "@/lib/constants/astrologer-portal";
@@ -90,6 +91,8 @@ export function AstrologerDashboard() {
           unoptimized
         />
       </div>
+
+      <AstrologerSlotStatusCard />
 
       <div className="flex gap-4">
         <DashCard

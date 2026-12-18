@@ -9,6 +9,7 @@ import {
   sortConsultationAstrologersByName,
 } from "@/lib/consultation-display";
 import { useConsultationCurrency } from "@/hooks/useConsultationCurrency";
+import { sortConsultationAstrologersByAvailability } from "@/lib/consultation-slot-availability";
 import { writeConsultationFilter } from "@/lib/consultation-session";
 import { fetchMoreAstrologers } from "@/lib/services/consultation";
 import type { ConsultationAstrologer } from "@/types/consultation";
@@ -31,7 +32,11 @@ export function useConsultationListing() {
     setError(null);
     try {
       const all = await fetchMoreAstrologers([]);
-      setAstrologers(sortConsultationAstrologersByName(all, t));
+      setAstrologers(
+        sortConsultationAstrologersByAvailability(
+          sortConsultationAstrologersByName(all, t)
+        )
+      );
     } catch {
       setAstrologers([]);
       setError("load");

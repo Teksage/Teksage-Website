@@ -1611,5 +1611,16 @@
   "Used & expired": "Used & expired",
   "You used this reward on {date}": "You used this reward on {date}",
   "You used this reward": "You used this reward",
-  "Expired on {date}": "Expired on {date}"
+  "Expired on {date}": "Expired on {date}",
+  "1 slot available today": "1 slot available today",
+  "{count} slots available today": "{count} slots available today",
+  "Next available: {date}": "Next available: {date}",
+  "You have {count} open slots today": "You have {count} open slots today",
+  "You have 1 open slot today": "You have 1 open slot today",
+  "{booked} booked": "{booked} booked",
+  "Customers can book these slots now.": "Customers can book these slots now.",
+  "You have no slots today": "You have no slots today",
+  "Add availability so customers can consult you.": "Add availability so customers can consult you.",
+  "Add slots": "Add slots",
+  "Manage": "Manage"
 }

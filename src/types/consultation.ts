@@ -24,8 +24,15 @@ export interface ConsultationAstrologer {
   match_percentage?: number;
   /** Public marketing profile URL/path (teksage.app) — same as ask-answer “View profile”. */
   profile_link?: string | null;
+  /** Open (future, unbooked) slots in the viewer's local today — from `GET /astrologer/filter`. */
+  today_open_slots?: number | null;
+  /** ISO start of the earliest open slot in the next 30 days, or null when none. */
+  next_available_at?: string | null;
   user?: ConsultationAstrologerUser;
 }
+
+/** `unknown` = backend did not send slot fields (older API) — card behaves as before. */
+export type ConsultationSlotAvailability = "today" | "later" | "none" | "unknown";
 
 export interface ConsultationReviewEvent {
   rating?: number | null;

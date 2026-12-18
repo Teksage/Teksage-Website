@@ -10,6 +10,7 @@ export function ChatMessageList({
   onRetry,
   listEndRef,
   showTyping,
+  relatedSlot,
 }: ChatMessageListProps) {
   return (
     <div className={cn(CHAT_LAYOUT.messageGutter, CHAT_LAYOUT.messageList)}>
@@ -36,6 +37,7 @@ export function ChatMessageList({
           />
         );
       })}
+      {relatedSlot}
       {showTyping ? <ChatTypingIndicator /> : null}
       <div ref={listEndRef} className="h-px shrink-0" aria-hidden />
     </div>

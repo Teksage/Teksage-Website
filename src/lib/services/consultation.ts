@@ -67,6 +67,14 @@ function parseAstrologer(raw: unknown): ConsultationAstrologer | null {
       typeof row.profile_link === "string" && row.profile_link.trim()
         ? row.profile_link.trim()
         : null,
+    today_open_slots:
+      row.today_open_slots != null ? Number(row.today_open_slots) : undefined,
+    next_available_at:
+      "next_available_at" in row
+        ? typeof row.next_available_at === "string"
+          ? row.next_available_at
+          : null
+        : undefined,
     user: row.user as ConsultationAstrologer["user"],
   };
 }

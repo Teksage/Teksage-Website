@@ -24,6 +24,7 @@ export function ChatComposer({
   micDisabled = false,
   preferenceBar,
   embedded = false,
+  showTryAsking = true,
 }: ChatComposerProps) {
   const CS = useI18nConstants(CHAT_SCREEN);
   const landingCopy = useI18nConstants(CHAT_LANDING_UI);
@@ -48,9 +49,11 @@ export function ChatComposer({
   if (embedded) {
     return (
       <div className={CHAT_LANDING_LAYOUT.embeddedComposerShell}>
-        <p className={CHAT_LANDING_LAYOUT.tryAskingLabelEmbedded}>
-          {landingCopy.sectionTitle}
-        </p>
+        {showTryAsking ? (
+          <p className={CHAT_LANDING_LAYOUT.tryAskingLabelEmbedded}>
+            {landingCopy.sectionTitle}
+          </p>
+        ) : null}
         {preferenceBar}
         <form
           className={CHAT_LANDING_LAYOUT.embeddedComposerRow}

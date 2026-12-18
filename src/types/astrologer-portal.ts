@@ -98,3 +98,10 @@ export interface SlotCreatePayload {
     create?: boolean;
   }>;
 }
+
+/** `GET /api/astrologer/slots/summary` - the signed-in astrologer's slots for their local today. */
+export interface AstroSlotSummary {
+  today_open_slots: number;
+  today_booked_slots: number;
+  next_available_at: string | null;
+}

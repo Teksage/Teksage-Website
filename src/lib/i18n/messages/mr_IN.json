@@ -1611,5 +1611,16 @@
   "Used & expired": "वापरलेले & कालबाह्य",
   "You used this reward on {date}": "तुम्ही हे बक्षीस {date} रोजी वापरले",
   "You used this reward": "तुम्ही हे बक्षीस वापरले",
-  "Expired on {date}": "{date} रोजी कालबाह्य"
+  "Expired on {date}": "{date} रोजी कालबाह्य",
+  "1 slot available today": "आज १ जागा उपलब्ध आहे",
+  "{count} slots available today": "आज {count} स्लॉट उपलब्ध आहेत",
+  "Next available: {date}": "पुढील उपलब्ध: {date}",
+  "You have {count} open slots today": "आज तुमच्याकडे {count} जागा उपलब्ध आहेत.",
+  "You have 1 open slot today": "आज तुमच्याकडे १ जागा उपलब्ध आहे",
+  "{booked} booked": "{booked} बुक केले",
+  "Customers can book these slots now.": "ग्राहक आता हे स्लॉट बुक करू शकतात.",
+  "You have no slots today": "आज तुमच्याकडे वेळ उपलब्ध नाही",
+  "Add availability so customers can consult you.": "उपलब्धता दर्शवा जेणेकरून ग्राहक तुमच्याशी संपर्क साधू शकतील.",
+  "Add slots": "स्लॉट जोडा",
+  "Manage": "व्यवस्थापन करा"
 }

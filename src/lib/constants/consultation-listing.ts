@@ -1,4 +1,5 @@
 import { DAILY_PREDICTION_ASSETS } from "@/lib/constants/assets";
+import { TYPO } from "@/lib/constants/typography";
 
 const flutterSvg = (file: string) => `/flutter-assets/svg/${file}` as const;
 const flutterImage = (file: string) => `/flutter-assets/images/${file}` as const;
@@ -8,6 +9,27 @@ export const CONSULTATION_LISTING_SCREEN = {
   bookNow: "Book Now",
   matchSuffix: "Match",
   perSession: "/ 30 min",
+} as const;
+
+export const CONSULTATION_SLOT_BADGE = {
+  todayOne: "1 slot available today",
+  todayMany: "{count} slots available today",
+  nextAvailable: "Next available: {date}",
+  none: "No slots available",
+} as const;
+
+export const CONSULTATION_SLOT_BADGE_LAYOUT = {
+  /** Compact status pill — sits in the card's top-right corner. */
+  base: `${TYPO.sizeXs} ${TYPO.weightBold} inline-flex max-w-[11rem] shrink-0 items-center gap-1 whitespace-nowrap rounded-full py-1 pl-1.5 pr-2.5 ring-1 ring-inset`,
+  label: "truncate",
+  icon: "size-3.5 shrink-0",
+  pulse: "relative flex size-2 shrink-0",
+  pulsePing: "absolute inline-flex size-full animate-ping rounded-full bg-current opacity-60",
+  pulseDot: "relative inline-flex size-2 rounded-full bg-current",
+  today:
+    "bg-[color-mix(in_srgb,var(--color-brand-primary)_10%,white)] text-[var(--color-brand-primary)] ring-[var(--color-brand-primary)]/20",
+  later: "bg-sky-50 text-sky-700 ring-sky-200/80",
+  none: "bg-black/[0.03] text-black/45 ring-black/[0.06]",
 } as const;
 
 export const CONSULTATION_LISTING_ASSETS = {

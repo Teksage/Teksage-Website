@@ -18,6 +18,8 @@ export interface ChatComposerProps {
   micDisabled?: boolean;
   preferenceBar?: ReactNode;
   embedded?: boolean;
+  /** Embedded composer "TRY ASKING" label — hidden once a conversation starts. */
+  showTryAsking?: boolean;
 }
 
 export interface ChatRecordingComposerProps {
@@ -36,6 +38,8 @@ export interface ChatMessageListProps {
   onRetry: (messageId: string) => void;
   listEndRef: RefObject<HTMLDivElement | null>;
   showTyping: boolean;
+  /** Follow-up suggestions rendered under the latest answer. */
+  relatedSlot?: ReactNode;
 }
 
 export interface ChatRelatedQueriesProps {

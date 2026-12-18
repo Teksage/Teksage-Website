@@ -93,7 +93,7 @@ export function ChatPageView({ embedded = false, embedHeader }: ChatPageViewProp
 
   useEffect(() => {
     listEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, showTyping]);
+  }, [messages, showTyping, relatedLoading, relatedQueries.length]);
 
   useEffect(() => {
     if (!toast) return;
@@ -246,6 +246,14 @@ export function ChatPageView({ embedded = false, embedHeader }: ChatPageViewProp
                   onRetry={retryMessage}
                   listEndRef={listEndRef}
                   showTyping={showTyping}
+                  relatedSlot={
+                    <ChatRelatedQueries
+                      queries={relatedQueries}
+                      loading={relatedLoading}
+                      visible={canSendMore && !showTyping}
+                      onSelect={setInput}
+                    />
+                  }
                 />
               ) : (
                 <div ref={listEndRef} className="h-px shrink-0" aria-hidden />
@@ -262,21 +270,6 @@ export function ChatPageView({ embedded = false, embedHeader }: ChatPageViewProp
             </>
           )}
         </div>
-
-        {sessionReady ? (
-          <ChatRelatedQueries
-            queries={relatedQueries}
-            loading={relatedLoading}
-            visible={
-              canSendMore &&
-              !showTyping &&
-              isConversation &&
-              hasMessages &&
-              (relatedLoading || relatedQueries.length > 0)
-            }
-            onSelect={setInput}
-          />
-        ) : null}
 
         {sessionReady && canSendMore ? (
           <ChatComposer
@@ -298,6 +291,7 @@ export function ChatPageView({ embedded = false, embedHeader }: ChatPageViewProp
             micDisabled={!enableInput || !sessionReady}
             preferenceBar={preferenceBar}
             embedded={embedded}
+            showTryAsking={!isConversation}
           />
         ) : sessionReady ? (
           <ChatSubscribeStrip

@@ -117,6 +117,14 @@ export const CHAT_LAYOUT = {
   embedHeaderBlock: "px-4 py-3 text-center",
   embedHeaderTitle: `${TYPO.h3Bold} text-white`,
   appBarTitle: `${TYPO.h3Bold} flex-1 text-center text-white`,
+  /** Follow-up chips rendered inline under the latest answer, indented to the bubble column. */
+  relatedInlineWrap: "relative z-10 -mt-1 pl-[2.875rem]",
+  relatedInlineTitle: `${TYPO.caption} mb-1.5 font-medium text-black/50`,
+  relatedInlineRow:
+    "-mr-5 flex gap-2 overflow-x-auto pb-1 pr-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+  relatedChip:
+    "line-clamp-2 max-w-[16rem] rounded-2xl border border-black/10 bg-white px-3.5 py-1.5 text-left text-xs font-medium text-black/75 shadow-[0_1px_4px_rgb(0_0_0_/_0.05)] transition-colors hover:bg-[var(--color-home-screen-mint)] lg:max-w-[22rem]",
+  relatedChipSkeleton: "h-8 w-44 shrink-0 animate-pulse rounded-full bg-black/5",
   composerShell: "bg-[var(--color-chat-composer-bg)]",
   /** Standalone `/chat` — hidden on desktop (`lg+`); home embed omits the strip entirely. */
   consultStripRoot: "relative z-10 shrink-0 lg:hidden",
