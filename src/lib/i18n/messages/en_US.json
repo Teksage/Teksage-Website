@@ -1661,5 +1661,6 @@
   "Too many requests. Please wait a minute and try again.": "Too many requests. Please wait a minute and try again.",
   "Numerology service is unavailable right now. Your input was kept.": "Numerology service is unavailable right now. Your input was kept.",
   "Month must be between 1 and 12.": "Month must be between 1 and 12.",
-  "Enter a valid day for that month.": "Enter a valid day for that month."
+  "Enter a valid day for that month.": "Enter a valid day for that month.",
+  "Check your name number": "Check your name number"
 }

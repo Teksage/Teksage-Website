@@ -7,6 +7,7 @@ export * from "./home-dashboard";
 export * from "./home-dashboard-ui";
 export * from "./home-panchang-timing-ui";
 export * from "./home-layout";
+export * from "./home-feature-tiles";
 export * from "./main-nav";
 export * from "./nav-ui";
 export * from "./home-dashboard-sidebar";

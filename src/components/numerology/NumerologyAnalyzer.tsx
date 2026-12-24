@@ -23,8 +23,12 @@ export function NumerologyAnalyzer() {
 
   const myName = sanitizeNumerologyInput(displayName ?? "").value.trim();
   const quickFills = [
-    ...(myName ? [{ label: S.useChartName, value: myName, kind: "name" as const }] : []),
-    ...(chartDob ? [{ label: S.useChartDob, value: chartDob, kind: "dobNumber" as const }] : []),
+    ...(myName
+      ? [{ label: S.useChartName, value: myName, kind: "name" as const }]
+      : []),
+    ...(chartDob
+      ? [{ label: S.useChartDob, value: chartDob, kind: "dobNumber" as const }]
+      : []),
   ];
 
   const errorMessage = n.error
@@ -59,7 +63,7 @@ export function NumerologyAnalyzer() {
           onSubmit={n.submit}
           onClear={n.clear}
           onCancel={n.cancel}
-          onAnalyzeValue={n.analyzeValue}
+          onFillValue={n.fillValue}
           onHistorySelect={n.selectHistory}
         />
 

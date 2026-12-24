@@ -1661,5 +1661,6 @@
   "Too many requests. Please wait a minute and try again.": "बहुत सारे अनुरोध आ गए हैं। कृपया एक मिनट प्रतीक्षा करें और पुनः प्रयास करें।",
   "Numerology service is unavailable right now. Your input was kept.": "अंक ज्योतिष सेवा फिलहाल उपलब्ध नहीं है। आपकी जानकारी सुरक्षित रखी गई है।",
   "Month must be between 1 and 12.": "महीना 1 से 12 के बीच होना चाहिए।",
-  "Enter a valid day for that month.": "उस महीने के लिए एक मान्य दिन दर्ज करें।"
+  "Enter a valid day for that month.": "उस महीने के लिए एक मान्य दिन दर्ज करें।",
+  "Check your name number": "अपना नाम नंबर जांचें"
 }

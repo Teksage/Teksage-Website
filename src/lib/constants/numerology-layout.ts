@@ -34,7 +34,7 @@ export const NUMEROLOGY_LAYOUT = {
     "inline-flex size-4 shrink-0 items-center justify-center rounded-full border-2 border-neutral-300 bg-white",
   radioDotOn:
     "border-[var(--color-brand-primary)] after:size-2 after:rounded-full after:bg-[var(--color-brand-primary)] after:content-['']",
-  inputError: ` text-[var(--color-muhurtha-unsuitable-text)]`,
+  inputError: `${TYPO.errorSemibold} text-[var(--color-muhurtha-unsuitable-text)]`,
   filterNotice: `${TYPO.hintSm} text-[var(--color-numerology-mixed-text)]`,
   inputRow: "flex flex-col gap-3 sm:flex-row sm:items-center",
   inputWrap: "relative min-w-0 flex-1",

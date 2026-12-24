@@ -10,11 +10,17 @@ import { DailyPredictionCard } from "@/components/home/DailyPredictionCard";
 import { MatchMakingCard } from "@/components/home/MatchMakingCard";
 import { MarathonBanner } from "@/components/home/MarathonBanner";
 import { MuhurthaBanner } from "@/components/home/MuhurthaBanner";
+import { NumerologyHomeTile } from "@/components/home/NumerologyHomeTile";
 import { ChatBanner } from "@/components/home/ChatBanner";
 import { HomeChatPanel } from "@/components/home/HomeChatPanel";
 import { HomeDashboardHeader } from "@/components/home/HomeDashboardHeader";
 import { MainTabViewportBackdrop } from "@/components/common/MainTabViewportBackdrop";
-import { HOME_LAYOUT, MAIN_TAB_VIEWPORT_BACKDROP, PAGE_SHELL } from "@/lib/constants";
+import {
+  HOME_FEATURE_TILE_UI,
+  HOME_LAYOUT,
+  MAIN_TAB_VIEWPORT_BACKDROP,
+  PAGE_SHELL,
+} from "@/lib/constants";
 import { useAppLanguage } from "@/contexts/AppLanguageProvider";
 import { cn, isAstrologerHomeSession } from "@/lib/utils";
 
@@ -96,7 +102,10 @@ export default function HomePage() {
             </div>
 
             <MarathonBanner />
-            <MuhurthaBanner />
+            <div className={HOME_FEATURE_TILE_UI.row}>
+              <MuhurthaBanner />
+              <NumerologyHomeTile />
+            </div>
           </div>
 
           <ChatBanner isLoggedIn={isAuthenticated} />

@@ -127,12 +127,14 @@ export type {
   BrandLoginLogoProps,
   DesktopMainNavProps,
 } from "./ui/common";
+export type { DesktopSidebarLink } from "./ui/desktop-nav";
 
 export type { AuthGatedLinkProps } from "./ui/auth-gated-link";
 
 export type {
   ChatBannerProps,
-  MuhurthaBannerProps,
+  HomeFeatureTileProps,
+  HomeFeatureTileTone,
   EventPlannerCtaArrowProps,
   EventPlannerCalendarIconProps,
   ConsultationBannerProps,

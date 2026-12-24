@@ -40,7 +40,6 @@ const OTHER_PREDICTION_ROUTES = [
   ROUTES.predictionsYearly,
   ROUTES.predictionsLife,
   ROUTES.horoscope,
-  ROUTES.numerology,
 ] as const;
 
 /** Other Predictions — inline submenu expanded, flyout when sidebar is collapsed. */

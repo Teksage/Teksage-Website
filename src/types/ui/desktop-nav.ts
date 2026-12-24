@@ -1,4 +1,12 @@
 import type { ReactNode } from "react";
+import type { HOME_DASHBOARD_SIDEBAR } from "@/lib/constants/home-dashboard-sidebar";
+
+/** Plain sidebar row — label resolved from `HOME_DASHBOARD_SIDEBAR[labelKey]`. */
+export interface DesktopSidebarLink {
+  href: string;
+  icon: string;
+  labelKey: keyof typeof HOME_DASHBOARD_SIDEBAR;
+}
 
 export interface DesktopNavLabelLines {
   primary: string;

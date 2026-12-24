@@ -31,7 +31,7 @@ export function NumerologyInputCard({
   onSubmit,
   onClear,
   onCancel,
-  onAnalyzeValue,
+  onFillValue,
   onHistorySelect,
 }: NumerologyInputCardProps) {
   const S = useI18nConstants(NUMEROLOGY_SCREEN);
@@ -145,7 +145,7 @@ export function NumerologyInputCard({
                 type="button"
                 className={L.pill}
                 disabled={inFlight}
-                onClick={() => onAnalyzeValue(fill.value, fill.kind)}
+                onClick={() => onFillValue(fill.value, fill.kind)}
               >
                 {fill.label}
               </button>

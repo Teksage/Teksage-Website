@@ -40,6 +40,7 @@ export const HOME_DASHBOARD_SIDEBAR_ASSETS = {
   loveCompatibility: DASHBOARD_ASSETS.sidebarMarriage,
   panchang: DASHBOARD_ASSETS.navPanchangOff,
   eventPlanner: DASHBOARD_ASSETS.sidebarMuhurtha,
+  numerology: DASHBOARD_ASSETS.sidebarNumerology,
   consultationMarathon: DASHBOARD_ASSETS.sidebarMarathon,
   horoscope: DASHBOARD_ASSETS.navHoroscopeOff,
   subscriptions: DASHBOARD_ASSETS.sidebarPremiumCrown,
@@ -51,7 +52,6 @@ export const HOME_DASHBOARD_OTHER_PREDICTION_LINKS = [
   { href: ROUTES.predictionsYearly, label: HOME_DASHBOARD_SIDEBAR.yearlyPredictions },
   { href: ROUTES.predictionsLife, label: HOME_DASHBOARD_SIDEBAR.lifePredictions },
   { href: ROUTES.horoscope, label: HOME_DASHBOARD_SIDEBAR.horoscope },
-  { href: ROUTES.numerology, label: HOME_DASHBOARD_SIDEBAR.numerology },
 ] as const;
 
 /** Indented predictions submenu — aligns with sidebar icon + label. */

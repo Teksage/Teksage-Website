@@ -16,13 +16,9 @@ import { DesktopNavUnlockPremium } from "@/components/common/DesktopNavUnlockPre
 import {
   DESKTOP_SIDEBAR_ASTROLOGER_PORTAL_LINK,
   DESKTOP_SIDEBAR_BOOK_LINK,
-  DESKTOP_SIDEBAR_DAILY_PREDICTION_LINK,
-  DESKTOP_SIDEBAR_LOVE_COMPATIBILITY_LINK,
-  DESKTOP_SIDEBAR_PANCHANG_LINK,
-  DESKTOP_SIDEBAR_EVENT_PLANNER_LINK,
   DESKTOP_SIDEBAR_MARATHON_LINK,
-  DESKTOP_SIDEBAR_SUBSCRIPTION_LINK,
-  DESKTOP_SIDEBAR_WEEKLY_PREDICTION_LINK,
+  DESKTOP_SIDEBAR_PRIMARY_LINKS,
+  DESKTOP_SIDEBAR_SECONDARY_LINKS,
 } from "@/lib/constants/desktop-sidebar-nav";
 import { DESKTOP_SIDEBAR_UI } from "@/lib/constants/desktop-sidebar-ui";
 import { HOME_DASHBOARD_SIDEBAR } from "@/lib/constants/home-dashboard-sidebar";
@@ -34,7 +30,7 @@ import {
   PUBLIC_ASSETS,
 } from "@/lib/constants";
 import { useDesktopSidebarStore } from "@/store/desktop-sidebar.store";
-import type { DesktopMainNavProps } from "@/types";
+import type { DesktopMainNavProps, DesktopSidebarLink } from "@/types";
 import { cn, isAstrologerHomeSession } from "@/lib/utils";
 
 /**
@@ -62,6 +58,19 @@ export function DesktopMainNav({ className }: DesktopMainNavProps) {
 
   function go(href: string) {
     guardNavigation(href, { redirectHomeOnClose: true });
+  }
+
+  function linkItem(link: DesktopSidebarLink) {
+    return (
+      <DesktopNavItem
+        key={link.href}
+        collapsed={collapsed}
+        iconSrc={link.icon}
+        label={HDS[link.labelKey]}
+        active={pathname.startsWith(link.href)}
+        onClick={() => go(link.href)}
+      />
+    );
   }
 
   return (
@@ -123,29 +132,7 @@ export function DesktopMainNav({ className }: DesktopMainNavProps) {
           onClick={() => go(consultSidebarLink.href)}
         />
 
-        <DesktopNavItem
-          collapsed={collapsed}
-          iconSrc={DESKTOP_SIDEBAR_DAILY_PREDICTION_LINK.icon}
-          label={HDS.dailyPredictions}
-          active={pathname.startsWith(DESKTOP_SIDEBAR_DAILY_PREDICTION_LINK.href)}
-          onClick={() => go(DESKTOP_SIDEBAR_DAILY_PREDICTION_LINK.href)}
-        />
-
-        <DesktopNavItem
-          collapsed={collapsed}
-          iconSrc={DESKTOP_SIDEBAR_WEEKLY_PREDICTION_LINK.icon}
-          label={HDS.weeklyPredictions}
-          active={pathname.startsWith(DESKTOP_SIDEBAR_WEEKLY_PREDICTION_LINK.href)}
-          onClick={() => go(DESKTOP_SIDEBAR_WEEKLY_PREDICTION_LINK.href)}
-        />
-
-        <DesktopNavItem
-          collapsed={collapsed}
-          iconSrc={DESKTOP_SIDEBAR_EVENT_PLANNER_LINK.icon}
-          label={HDS.eventPlanner}
-          active={pathname.startsWith(DESKTOP_SIDEBAR_EVENT_PLANNER_LINK.href)}
-          onClick={() => go(DESKTOP_SIDEBAR_EVENT_PLANNER_LINK.href)}
-        />
+        {DESKTOP_SIDEBAR_PRIMARY_LINKS.map(linkItem)}
 
         <DesktopNavItem
           collapsed={collapsed}
@@ -156,29 +143,7 @@ export function DesktopMainNav({ className }: DesktopMainNavProps) {
           trailing={collapsed ? null : <MarathonNavTimer />}
         />
 
-        <DesktopNavItem
-          collapsed={collapsed}
-          iconSrc={DESKTOP_SIDEBAR_LOVE_COMPATIBILITY_LINK.icon}
-          label={HDS.loveCompatibility}
-          active={pathname.startsWith(DESKTOP_SIDEBAR_LOVE_COMPATIBILITY_LINK.href)}
-          onClick={() => go(DESKTOP_SIDEBAR_LOVE_COMPATIBILITY_LINK.href)}
-        />
-
-        <DesktopNavItem
-          collapsed={collapsed}
-          iconSrc={DESKTOP_SIDEBAR_PANCHANG_LINK.icon}
-          label={HDS.panchangam}
-          active={pathname.startsWith(DESKTOP_SIDEBAR_PANCHANG_LINK.href)}
-          onClick={() => go(DESKTOP_SIDEBAR_PANCHANG_LINK.href)}
-        />
-
-        <DesktopNavItem
-          collapsed={collapsed}
-          iconSrc={DESKTOP_SIDEBAR_SUBSCRIPTION_LINK.icon}
-          label={HDS.subscriptions}
-          active={pathname.startsWith(DESKTOP_SIDEBAR_SUBSCRIPTION_LINK.href)}
-          onClick={() => go(DESKTOP_SIDEBAR_SUBSCRIPTION_LINK.href)}
-        />
+        {DESKTOP_SIDEBAR_SECONDARY_LINKS.map(linkItem)}
 
         <DesktopNavOtherPredictionsMenu />
       </nav>

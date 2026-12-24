@@ -140,4 +140,5 @@ export const TYPO = {
   panchangHeroTime: "text-card-title font-semibold leading-none",
   subscriptionProduct: "text-title-lg font-semibold leading-none",
   subscriptionFee: "text-title-md font-semibold",
+  homeTileBadge: "text-sm font-extrabold leading-none",
 } as const;

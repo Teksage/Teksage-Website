@@ -1661,5 +1661,6 @@
   "Too many requests. Please wait a minute and try again.": "அதிகப்படியான கோரிக்கைகள். தயவுசெய்து ஒரு நிமிடம் காத்திருந்து மீண்டும் முயற்சிக்கவும்.",
   "Numerology service is unavailable right now. Your input was kept.": "எண் கணித சேவை தற்போது கிடைக்கவில்லை. உங்கள் கருத்து பதிவு செய்யப்பட்டுள்ளது.",
   "Month must be between 1 and 12.": "மாதம் 1 முதல் 12-க்குள் இருக்க வேண்டும்.",
-  "Enter a valid day for that month.": "அந்த மாதத்திற்கான சரியான நாளை உள்ளிடவும்."
+  "Enter a valid day for that month.": "அந்த மாதத்திற்கான சரியான நாளை உள்ளிடவும்.",
+  "Check your name number": "உங்கள் பெயர் எண்ணைச் சரிபார்க்கவும்"
 }

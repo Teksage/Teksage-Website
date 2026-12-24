@@ -19,6 +19,9 @@ export const HOME_DASHBOARD = {
   /** Mirrors Flutter `EventPlannerHomeBanner` copy. */
   eventPlannerBannerTitle: "Event Planner",
   eventPlannerBannerCta: "Plan Now",
+  /** Mirrors Flutter `NumerologyHomeBanner` copy. */
+  numerologyTileTitle: "Numerology",
+  numerologyTileCta: "Check your name number",
   dailyPrediction: "Daily Prediction",
   tharaBala: "Thara Bala",
   chandraBala: "Chandra Bala",

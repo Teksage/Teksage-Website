@@ -17,13 +17,14 @@ export interface NumerologyInputCardProps {
   showCancel: boolean;
   filterNotice: boolean;
   history: NumerologyHistoryItem[];
+  /** Quick fills only put the value in the box; the user presses Analyze. */
   quickFills: { label: string; value: string; kind: NumerologyInputKind }[];
   onKindChange: (kind: NumerologyInputKind) => void;
   onDraftChange: (value: string) => void;
   onSubmit: (event?: FormEvent) => void;
   onClear: () => void;
   onCancel: () => void;
-  onAnalyzeValue: (value: string, kind: NumerologyInputKind) => void;
+  onFillValue: (value: string, kind: NumerologyInputKind) => void;
   onHistorySelect: (item: NumerologyHistoryItem) => void;
 }
 

@@ -1,10 +1,20 @@
+import type { ReactNode } from "react";
+
 export interface ChatBannerProps {
   isLoggedIn: boolean;
   className?: string;
 }
 
-export interface MuhurthaBannerProps {
-  className?: string;
+export type HomeFeatureTileTone = "light" | "dark";
+
+export interface HomeFeatureTileProps {
+  href: string;
+  title: string;
+  subtitle: string;
+  icon: ReactNode;
+  tone?: HomeFeatureTileTone;
+  /** Soft rings behind the content, like the Daily Prediction card. */
+  decorated?: boolean;
 }
 
 export interface EventPlannerCtaArrowProps {

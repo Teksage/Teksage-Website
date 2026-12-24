@@ -121,6 +121,16 @@ export function useNumerology() {
     [runAnalyze]
   );
 
+  /** Puts a value in the box without calling the API. */
+  const fillValue = useCallback((value: string, valueKind: NumerologyInputKind) => {
+    if (abortRef.current) return;
+    setKind(valueKind);
+    setDraft(sanitizeNumerologyInput(value).value);
+    setFilterNotice(false);
+    setError(null);
+    setInputIssue(null);
+  }, []);
+
   const cancel = useCallback(() => abortRef.current?.abort(), []);
 
   const revert = useCallback(() => {
@@ -177,6 +187,7 @@ export function useNumerology() {
     changeDraft,
     submit,
     analyzeValue,
+    fillValue,
     cancel,
     revert,
     clear,

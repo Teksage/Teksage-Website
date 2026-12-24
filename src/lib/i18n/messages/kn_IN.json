@@ -1661,5 +1661,6 @@
   "Too many requests. Please wait a minute and try again.": "ತುಂಬಾ ವಿನಂತಿಗಳಿವೆ. ದಯವಿಟ್ಟು ಒಂದು ನಿಮಿಷ ಕಾಯಿರಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   "Numerology service is unavailable right now. Your input was kept.": "ಸಂಖ್ಯಾಶಾಸ್ತ್ರ ಸೇವೆ ಈಗ ಲಭ್ಯವಿಲ್ಲ. ನಿಮ್ಮ ಅಭಿಪ್ರಾಯವನ್ನು ಉಳಿಸಿಕೊಳ್ಳಲಾಗಿದೆ.",
   "Month must be between 1 and 12.": "ತಿಂಗಳು 1 ರಿಂದ 12 ರ ನಡುವೆ ಇರಬೇಕು.",
-  "Enter a valid day for that month.": "ಆ ತಿಂಗಳಿಗೆ ಮಾನ್ಯವಾದ ದಿನವನ್ನು ನಮೂದಿಸಿ."
+  "Enter a valid day for that month.": "ಆ ತಿಂಗಳಿಗೆ ಮಾನ್ಯವಾದ ದಿನವನ್ನು ನಮೂದಿಸಿ.",
+  "Check your name number": "ನಿಮ್ಮ ಹೆಸರಿನ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ"
 }

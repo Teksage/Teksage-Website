@@ -94,6 +94,7 @@ export const DASHBOARD_ASSETS = {
   sidebarPremiumCrown: flutterSvg("subscription.svg"),
   /** Muhurtha — outline rings (matches desktop sidebar icon set). */
   sidebarMuhurtha: flutterSvg("sidebar-muhurtha.svg"),
+  sidebarNumerology: flutterSvg("sidebar-numerology.svg"),
   /** Consultation marathon — stopwatch, distinct from the Muhurtha rings. */
   sidebarMarathon: flutterSvg("sidebar-marathon.svg"),
   muhurthaHero: flutterSvg("sidebar-muhurtha.svg"),
