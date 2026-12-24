@@ -91,6 +91,7 @@ export const API_ENDPOINTS = {
   lifePrediction: "/api/prediction/life",
   panchang: "/api/prediction/panchang",
   eventPlanner: "/api/prediction/event-planner",
+  numerology: "/api/prediction/numerology",
   relatedQueries: "/api/prediction/related_queries",
   /** `GET` | `POST` — match-making compatibility */
   matchMakingCompatibility: "/api/prediction/compatibility",

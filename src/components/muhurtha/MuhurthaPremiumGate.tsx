@@ -14,7 +14,11 @@ import { DASHBOARD_ASSETS } from "@/lib/constants/assets";
 import type { MuhurthaPremiumGateProps } from "@/types";
 import { cn } from "@/lib/utils";
 
-export function MuhurthaPremiumGate({ className }: MuhurthaPremiumGateProps) {
+export function MuhurthaPremiumGate({
+  className,
+  title,
+  description,
+}: MuhurthaPremiumGateProps) {
   const M = useI18nConstants(MUHURTHA_SCREEN);
   const L = MUHURTHA_LAYOUT;
 
@@ -46,8 +50,10 @@ export function MuhurthaPremiumGate({ className }: MuhurthaPremiumGateProps) {
               className="size-8"
             />
           </div>
-          <h2 className={L.premiumGateTitle}>{M.premiumTitle}</h2>
-          <p className={L.premiumGateDescription}>{M.premiumDescription}</p>
+          <h2 className={L.premiumGateTitle}>{title ?? M.premiumTitle}</h2>
+          <p className={L.premiumGateDescription}>
+            {description ?? M.premiumDescription}
+          </p>
           <div className={L.premiumGateCtaWrap}>
             <Link
               href={ROUTES.settingsSubscriptions}

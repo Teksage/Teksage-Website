@@ -68,6 +68,8 @@ export * from "./match-making-screen";
 export * from "./match-making-layout";
 export * from "./muhurtha-screen";
 export * from "./muhurtha-layout";
+export * from "./numerology-screen";
+export * from "./numerology-layout";
 export * from "./muhurtha-date";
 export * from "./muhurtha-query";
 export * from "./event-planner-cache";

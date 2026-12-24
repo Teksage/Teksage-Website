@@ -20,6 +20,7 @@ export const HOME_DASHBOARD_SIDEBAR = {
   eventPlanner: "Event Planner (Muhurtha)",
   consultationMarathon: "AstroConnect Pro",
   horoscope: "Horoscope",
+  numerology: "Numerology",
   subscriptions: "Subscriptions",
   unlockPremium: "Unlock Premium",
   unlockPremiumHint: "Get advanced insights & personalized guidance",
@@ -50,6 +51,7 @@ export const HOME_DASHBOARD_OTHER_PREDICTION_LINKS = [
   { href: ROUTES.predictionsYearly, label: HOME_DASHBOARD_SIDEBAR.yearlyPredictions },
   { href: ROUTES.predictionsLife, label: HOME_DASHBOARD_SIDEBAR.lifePredictions },
   { href: ROUTES.horoscope, label: HOME_DASHBOARD_SIDEBAR.horoscope },
+  { href: ROUTES.numerology, label: HOME_DASHBOARD_SIDEBAR.numerology },
 ] as const;
 
 /** Indented predictions submenu — aligns with sidebar icon + label. */

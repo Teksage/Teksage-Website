@@ -2,6 +2,9 @@ import type { MuhurthaDayResult, MuhurthaResult } from "@/types/muhurtha";
 
 export interface MuhurthaPremiumGateProps {
   className?: string;
+  /** Overrides the Event Planner copy so other premium features can reuse the gate. */
+  title?: string;
+  description?: string;
 }
 
 export interface MuhurthaFormViewProps {

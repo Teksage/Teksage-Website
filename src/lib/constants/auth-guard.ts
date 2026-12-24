@@ -16,6 +16,7 @@ const AUTH_PATH_PREFIXES = [
   ROUTES.profile,
   ROUTES.panchang,
   ROUTES.eventPlanner,
+  ROUTES.numerology,
   ROUTES.horoscope,
   ROUTES.notifications,
   ROUTES.whatsappUpdates,

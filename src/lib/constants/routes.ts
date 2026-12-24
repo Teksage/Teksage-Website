@@ -43,6 +43,7 @@ export const ROUTES = {
   matchmaking: "/matchmaking",
   matchmakingDetails: "/matchmaking/details",
   eventPlanner: "/event-planner",
+  numerology: "/numerology",
   marathon: "/marathon",
   /** Public AstroConnect Pro list (event-date slug URLs). */
   expertHours: "/astroconnect",

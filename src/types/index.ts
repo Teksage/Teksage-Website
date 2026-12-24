@@ -329,6 +329,32 @@ export type {
 } from "./whatsapp-updates";
 
 export type {
+  NumerologyErrorKind,
+  NumerologyDateIssue,
+  NumerologyHistoryItem,
+  NumerologyLetter,
+  NumerologyInputKind,
+  NumerologyMode,
+  NumerologyResult,
+  NumerologyVerdict,
+  NumerologyWordBreakdown,
+  NumerologyWordSelection,
+} from "./numerology";
+
+export type {
+  NumerologyDatePickerProps,
+  NumerologyEmptyStateProps,
+  NumerologyHeroCardProps,
+  NumerologyIconProps,
+  NumerologyInputCardProps,
+  NumerologyReadingItem,
+  NumerologySummaryProps,
+  NumerologyResultSectionProps,
+  NumerologyStatusBannerProps,
+  NumerologyVerdictBadgeProps,
+} from "./ui/numerology";
+
+export type {
   Yearly2027Scores,
   Yearly2027PromoStatus,
   Yearly2027PromoBannerProps,

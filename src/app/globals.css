@@ -182,6 +182,14 @@
   --color-muhurtha-unsuitable-bg: #FCE8E8;
   --color-muhurtha-unsuitable-text: #B42318;
   --color-muhurtha-unsuitable-ring: #F5B5B0;
+  --color-numerology-mixed-bg: #FFF7E0;
+  --color-numerology-mixed-text: #A15C00;
+  --color-numerology-mixed-ring: #F6D58A;
+  --color-numerology-letter-value: #A15C00;
+  --color-numerology-ink: #145A0E;
+  --color-numerology-icon-bg: #E3F5E0;
+  --color-numerology-tile-bg: #F4FBF3;
+  --color-numerology-tile-ring: #D5EED0;
   --color-muhurtha-rating-very-good: #1B7A12;
   --color-muhurtha-rating-good: #D35400;
   --color-muhurtha-rating-average: #C9920A;
